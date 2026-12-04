@@ -9,8 +9,12 @@ import MapView, {
   type EdgePadding,
 } from 'react-native-maps';
 
-import { MapMarkerBadge } from '@/features/map/components/MapMarker';
-import { PulsingDot } from '@/features/map/components/PulsingDot';
+import {
+  ENDPOINT_PIN_ANCHOR,
+  ENDPOINT_PIN_CENTER_OFFSET,
+  ENDPOINT_PIN_IMAGES,
+  MapStopBadge,
+} from '@/features/map/components/MapMarker';
 import { useMapColors } from '@/features/map/theme/useMapColors';
 import { DARK_MAP_STYLE } from '@/shared/theme/mapStyle';
 import type { DeliveryStop, LatLng } from '@/features/map/types';
@@ -22,7 +26,7 @@ export type MapLayerHandle = {
 
 type Props = {
   initialRegion?: Region;
-  currentLocation: LatLng | null;
+  showUserLocation: boolean;
   rows: DeliveryStop[];
   routeCoords?: LatLng[];
   routeSummaryLabel?: string | null;
@@ -45,7 +49,7 @@ const DEFAULT_REGION: Region = {
 
 /**
  * Full-screen map that renders:
- *  - the pulsing green "you are here" dot
+ *  - the native current-location indicator
  *  - one pin per filled row (green pickup, orange stops, red dropoff)
  *  - a green polyline connecting them in list order
  *
@@ -53,11 +57,15 @@ const DEFAULT_REGION: Region = {
  * Apple Maps by default (the Google key is still read for Places/Geocoding).
  */
 export const MapLayer = forwardRef<MapLayerHandle, Props>(function MapLayer(
-  { initialRegion, currentLocation, rows, routeCoords, routeSummaryLabel },
+  { initialRegion, showUserLocation, rows, routeCoords, routeSummaryLabel },
   ref,
 ) {
   const mapRef = useRef<MapView | null>(null);
   const c = useMapColors();
+  const endpointPinImages = {
+    pickup: ENDPOINT_PIN_IMAGES.pickup[c.isDark ? 'dark' : 'light'],
+    dropoff: ENDPOINT_PIN_IMAGES.dropoff,
+  };
   const { width } = useWindowDimensions();
   const narrow = width < 380;
 
@@ -102,7 +110,10 @@ export const MapLayer = forwardRef<MapLayerHandle, Props>(function MapLayer(
       }));
     return {
       pinnedRows: filled,
-      fallbackPolylineCoords: filled.map((f) => ({ latitude: f.latitude, longitude: f.longitude })),
+      fallbackPolylineCoords: filled.map((f) => ({
+        latitude: f.latitude,
+        longitude: f.longitude,
+      })),
     };
   }, [rows]);
   const visiblePolylineCoords =
@@ -164,6 +175,8 @@ export const MapLayer = forwardRef<MapLayerHandle, Props>(function MapLayer(
         provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
         initialRegion={initialRegion ?? DEFAULT_REGION}
         showsCompass={false}
+        showsUserLocation={showUserLocation}
+        userLocationPriority="balanced"
         showsMyLocationButton={false}
         toolbarEnabled={false}
         loadingEnabled
@@ -171,32 +184,20 @@ export const MapLayer = forwardRef<MapLayerHandle, Props>(function MapLayer(
         // Apple Maps (iOS) honors this automatically; Google Maps (Android)
         // reads `customMapStyle` below instead.
         userInterfaceStyle={c.isDark ? 'dark' : 'light'}
-        customMapStyle={c.isDark && Platform.OS === 'android' ? DARK_MAP_STYLE : undefined}
+        customMapStyle={
+          c.isDark && Platform.OS === 'android' ? DARK_MAP_STYLE : undefined
+        }
       >
-        {currentLocation && (
-          <Marker
-            coordinate={currentLocation}
-            anchor={{ x: 0.5, y: 0.5 }}
-            tracksViewChanges={false}
-            zIndex={20}
-          >
-            <PulsingDot />
-          </Marker>
-        )}
-
         {pinnedRows.map((p) => (
           <Marker
             key={p.id}
             coordinate={{ latitude: p.latitude, longitude: p.longitude }}
-            anchor={{ x: 0.5, y: 1 }}
+            anchor={ENDPOINT_PIN_ANCHOR}
+            centerOffset={p.kind === 'stop' ? undefined : ENDPOINT_PIN_CENTER_OFFSET}
+            image={p.kind === 'stop' ? undefined : endpointPinImages[p.kind]}
             tracksViewChanges={false}
           >
-            <MapMarkerBadge
-              kind={p.kind}
-              label={
-                p.kind === 'stop' ? String(stopNumberByRowId.get(p.id) ?? '') : undefined
-              }
-            />
+            {p.kind === 'stop' ? <MapStopBadge number={stopNumberByRowId.get(p.id)} /> : null}
           </Marker>
         ))}
 
@@ -211,11 +212,7 @@ export const MapLayer = forwardRef<MapLayerHandle, Props>(function MapLayer(
         )}
 
         {routeSummaryCoord ? (
-          <Marker
-            coordinate={routeSummaryCoord}
-            anchor={{ x: 0.5, y: 1.25 }}
-            zIndex={30}
-          >
+          <Marker coordinate={routeSummaryCoord} anchor={{ x: 0.5, y: 1.25 }} zIndex={30}>
             <View
               style={[
                 styles.routeChip,
@@ -225,7 +222,10 @@ export const MapLayer = forwardRef<MapLayerHandle, Props>(function MapLayer(
                 },
               ]}
             >
-              <Text style={[styles.routeChipText, { color: c.textPrimary }]} numberOfLines={1}>
+              <Text
+                style={[styles.routeChipText, { color: c.textPrimary }]}
+                numberOfLines={1}
+              >
                 {routeSummaryLabel}
               </Text>
             </View>
@@ -235,5 +235,3 @@ export const MapLayer = forwardRef<MapLayerHandle, Props>(function MapLayer(
     </View>
   );
 });
-
-

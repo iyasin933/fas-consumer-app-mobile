@@ -1,6 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { memo, useEffect, useMemo } from 'react';
-import { Pressable, StyleSheet, Switch, Text, useWindowDimensions, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   FadeIn,

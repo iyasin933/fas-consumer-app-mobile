@@ -10,7 +10,12 @@ type Props = {
 /** Vector from `assets/images/locationFrame.svg` (no native image deps). */
 export function LocationFrameSvg({ width = 28, height = 104 }: Props) {
   return (
-    <Svg width={width} height={height} viewBox="0 0 34 118" preserveAspectRatio="xMidYMid meet">
+    <Svg
+      width={width}
+      height={height}
+      viewBox="0 0 34 118"
+      preserveAspectRatio="xMidYMid meet"
+    >
       <Line
         x1="17.5571"
         y1="37.5571"

@@ -40,8 +40,17 @@ export const ContentImageUploadZone = memo(function ContentImageUploadZone({
           fontWeight: typography.fontWeight.bold,
           color: colors.primary,
         },
-        hint: { fontSize: typography.fontSize.sm, color: colors.textSecondary, textAlign: 'center' },
-        thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
+        hint: {
+          fontSize: typography.fontSize.sm,
+          color: colors.textSecondary,
+          textAlign: 'center',
+        },
+        thumbs: {
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: spacing.sm,
+          marginTop: spacing.sm,
+        },
         thumbWrap: { position: 'relative' },
         thumb: {
           width: 56,
@@ -62,7 +71,14 @@ export const ContentImageUploadZone = memo(function ContentImageUploadZone({
           borderRadius: 10,
         },
       }),
-    [colors.border, colors.muted, colors.primary, colors.surface, colors.textSecondary, isDark],
+    [
+      colors.border,
+      colors.muted,
+      colors.primary,
+      colors.surface,
+      colors.textSecondary,
+      isDark,
+    ],
   );
 
   return (
@@ -72,13 +88,23 @@ export const ContentImageUploadZone = memo(function ContentImageUploadZone({
           <Ionicons name="cloud-upload-outline" size={22} color={colors.primary} />
           <Text style={styles.zoneTxt}>Add photos</Text>
         </View>
-        <Text style={styles.hint}>Tap to add placeholders — connect a library picker when ready.</Text>
+        <Text style={styles.hint}>
+          Tap to add placeholders — connect a library picker when ready.
+        </Text>
       </Pressable>
       {imageKeys.length > 0 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbs}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.thumbs}
+        >
           {imageKeys.map((k, i) => (
             <View key={k} style={styles.thumbWrap}>
-              <Pressable style={styles.thumb} onPress={() => onRemove(k)} accessibilityLabel={`Remove photo ${i + 1}`}>
+              <Pressable
+                style={styles.thumb}
+                onPress={() => onRemove(k)}
+                accessibilityLabel={`Remove photo ${i + 1}`}
+              >
                 <Text style={styles.thumbTxt}>{i + 1}</Text>
               </Pressable>
               <View style={styles.x} pointerEvents="none">

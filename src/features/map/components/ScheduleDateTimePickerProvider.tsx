@@ -57,7 +57,8 @@ export function ScheduleDateTimePickerProvider({ children }: { children: ReactNo
             maximumDate={cfg.maximumDate}
             title={cfg.title}
             onCancel={() => {
-              if (__DEV__) console.log('[Map schedule] picker cancel', { mode: cfg.mode });
+              if (__DEV__)
+                console.log('[Map schedule] picker cancel', { mode: cfg.mode });
               cfg.onCancel();
               close();
             }}
@@ -81,7 +82,9 @@ export function ScheduleDateTimePickerProvider({ children }: { children: ReactNo
 export function useScheduleDateTimePicker() {
   const v = useContext(Ctx);
   if (!v) {
-    throw new Error('useScheduleDateTimePicker must be used within ScheduleDateTimePickerProvider');
+    throw new Error(
+      'useScheduleDateTimePicker must be used within ScheduleDateTimePickerProvider',
+    );
   }
   return v;
 }

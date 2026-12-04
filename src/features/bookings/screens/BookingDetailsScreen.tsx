@@ -21,16 +21,16 @@ import MapView, {
   type LatLng,
   type Region,
 } from 'react-native-maps';
-import Animated, {
-  FadeIn,
-  ZoomIn,
-} from 'react-native-reanimated';
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { fetchLoadDetailsById, fetchQuotesByLoadId } from '@/api/modules/dropyou.api';
 import { ProofOfDeliverySection } from '@/features/bookings/components/ProofOfDeliverySection';
 import { useBookingDetailsStore } from '@/features/bookings/store/bookingDetailsStore';
-import { friendlyStatusLabel, quoteAcceptBlockReason } from '@/features/delivery/utils/deliveryStatus';
+import {
+  friendlyStatusLabel,
+  quoteAcceptBlockReason,
+} from '@/features/delivery/utils/deliveryStatus';
 import { acceptDropyouQuote } from '@/features/delivery/api/dropyouAcceptQuoteApi';
 import { cancelDropyouBooking } from '@/features/delivery/api/dropyouCancelBookingApi';
 import { summarizePaymentApiError } from '@/features/delivery/api/deliveryPaymentApi';
@@ -44,6 +44,7 @@ import { vehicleIconSource } from '@/features/home/utils/vehicleIconFromManifest
 import { useTheme } from '@/hooks/useTheme';
 import { IllustratedActionCard } from '@/shared/components/IllustratedActionCard';
 import { CopyableText } from '@/shared/components/CopyableText';
+import { InteractiveEmptyState } from '@/shared/components/InteractiveEmptyState';
 import { SegmentedTabs } from '@/shared/components/SegmentedTabs';
 import { Skeleton, SkeletonCard } from '@/shared/components/Skeleton';
 import { StatusChip } from '@/shared/components/StatusChip';
@@ -539,17 +540,6 @@ function createStyles(colors: ThemeColors) {
       textAlign: 'center',
       lineHeight: 22,
     },
-    retry: {
-      backgroundColor: colors.primary,
-      borderRadius: 12,
-      paddingHorizontal: spacing.lg,
-      paddingVertical: spacing.md,
-    },
-    retryText: {
-      color: colors.onPrimary,
-      fontSize: typography.fontSize.md,
-      fontWeight: typography.fontWeight.bold,
-    },
     skeletonRouteRow: {
       flexDirection: 'row',
       gap: spacing.md,
@@ -613,6 +603,7 @@ export function BookingDetailsScreen({ route, navigation }: Props) {
     clearError(loadId);
     try {
       const response = await fetchLoadDetailsById(loadId);
+      if (!response) throw new Error('Booking details were unavailable.');
       try {
         console.log(
           `[BookingDetailsScreen] GET /dropyou/load-by-id/${loadId} response`,
@@ -663,9 +654,9 @@ export function BookingDetailsScreen({ route, navigation }: Props) {
   }, [clearQuotesError, loadId, setQuotes, setQuotesError, setQuotesLoading]);
 
   useEffect(() => {
-    if (detailsResponse || loading) return;
+    if (detailsResponse || loading || error) return;
     void refresh();
-  }, [detailsResponse, loading, refresh]);
+  }, [detailsResponse, error, loading, refresh]);
 
   useEffect(() => {
     if (quotesFetched || quotesLoading) return;
@@ -681,8 +672,8 @@ export function BookingDetailsScreen({ route, navigation }: Props) {
 
   useEffect(() => {
     if (!mapRef.current || activeTab !== 'details' || !hasRouteMap) return;
-    const points = [pickupCoord, dropoffCoord].filter(
-      (coord): coord is RouteCoord => Boolean(coord),
+    const points = [pickupCoord, dropoffCoord].filter((coord): coord is RouteCoord =>
+      Boolean(coord),
     );
     if (points.length >= 2) {
       mapRef.current.fitToCoordinates(points, {
@@ -705,18 +696,14 @@ export function BookingDetailsScreen({ route, navigation }: Props) {
 
   if (!detailsResponse) {
     return (
-      <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.center}>
-          <Text style={styles.muted}>
-            {error || 'Booking details are not loaded yet.'}
-          </Text>
-          <Pressable
-            style={styles.retry}
-            onPress={() => void refresh()}
-            accessibilityRole="button"
-          >
-            <Text style={styles.retryText}>Load details</Text>
-          </Pressable>
+          <InteractiveEmptyState
+            title="Booking details unavailable"
+            body={error || 'Try loading your booking details again.'}
+            icon="receipt-outline"
+            primaryAction={{ label: 'Retry', onPress: () => void refresh() }}
+          />
         </View>
       </SafeAreaView>
     );
@@ -765,16 +752,16 @@ export function BookingDetailsScreen({ route, navigation }: Props) {
     ['booking', 'user', 'name'],
   ]);
   const recipientNameFromNotes = (() => {
-    const raw = textAt(details, [
-      ['booking', 'recipientNotes'],
-      ['recipientNotes'],
-    ]);
+    const raw = textAt(details, [['booking', 'recipientNotes'], ['recipientNotes']]);
     const match = /^Name:\s*(.+)$/m.exec(raw);
     return match?.[1]?.trim() ?? '';
   })();
   const repostRecipientName =
     recipientNameFromNotes ||
-    textAt(details, [['booking', 'recipientName'], ['booking', 'user', 'name']]) ||
+    textAt(details, [
+      ['booking', 'recipientName'],
+      ['booking', 'user', 'name'],
+    ]) ||
     owner;
   const phone = textAt(details, [['phoneNumber'], ['booking', 'phone']]);
   const reference = textAt(
@@ -786,9 +773,7 @@ export function BookingDetailsScreen({ route, navigation }: Props) {
       ['tegLoadId'],
       ['loadId'],
     ],
-    nonEmpty(route.params.publicLoadId) ??
-      nonEmpty(route.params.loadId) ??
-      '—',
+    nonEmpty(route.params.publicLoadId) ?? nonEmpty(route.params.loadId) ?? '—',
   );
   const acceptBookingId = bookingIdFromDetails(details, route.params.bookingId);
   const quotesEnabled = truthyAt(details, [
@@ -1095,12 +1080,21 @@ export function BookingDetailsScreen({ route, navigation }: Props) {
                       screen: 'Map',
                       params: {
                         initialPickup: pickupCoord
-                          ? { address: pickup, lat: pickupCoord.latitude, lng: pickupCoord.longitude }
+                          ? {
+                              address: pickup,
+                              lat: pickupCoord.latitude,
+                              lng: pickupCoord.longitude,
+                            }
                           : undefined,
                         initialDropoff: dropoffCoord
-                          ? { address: dropoff, lat: dropoffCoord.latitude, lng: dropoffCoord.longitude }
+                          ? {
+                              address: dropoff,
+                              lat: dropoffCoord.latitude,
+                              lng: dropoffCoord.longitude,
+                            }
                           : undefined,
-                        repositBookingId: acceptBookingId || route.params.bookingId || undefined,
+                        repositBookingId:
+                          acceptBookingId || route.params.bookingId || undefined,
                         repostRecipientName: repostRecipientName || undefined,
                         repostRecipientPhone: phone || undefined,
                       },
@@ -1188,10 +1182,25 @@ export function BookingDetailsScreen({ route, navigation }: Props) {
               containerStyle={styles.illustratedSection}
               footer={
                 <View style={{ gap: spacing.lg }}>
-                  <DetailRow label="Booking ID" value={displayLoadId} styles={styles} copyable />
-                  <DetailRow label="Reference" value={reference} styles={styles} copyable />
+                  <DetailRow
+                    label="Booking ID"
+                    value={displayLoadId}
+                    styles={styles}
+                    copyable
+                  />
+                  <DetailRow
+                    label="Reference"
+                    value={reference}
+                    styles={styles}
+                    copyable
+                  />
                   <DetailRow label="Carrier / owner" value={owner} styles={styles} />
-                  <DetailRow label="Phone" value={phone} styles={styles} callable={Boolean(phone.trim())} />
+                  <DetailRow
+                    label="Phone"
+                    value={phone}
+                    styles={styles}
+                    callable={Boolean(phone.trim())}
+                  />
                   <DetailRow
                     label="Job type"
                     value={textAt(details, [
@@ -1213,7 +1222,6 @@ export function BookingDetailsScreen({ route, navigation }: Props) {
               <Text style={styles.sectionTitle}>
                 {quoteModels.length} quote{quoteModels.length === 1 ? '' : 's'}
               </Text>
-              <StatusChip label={`Booking: ${friendlyStatusLabel(status)}`} />
               <Pressable
                 style={({ pressed }) => [
                   styles.outlineButton,
@@ -1407,7 +1415,12 @@ function DetailRow({
       <View style={styles.row}>
         <Text style={styles.label}>{label}</Text>
         <Pressable
-          style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexShrink: 1 }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            flexShrink: 1,
+          }}
           onPress={handleCall}
           hitSlop={6}
           accessibilityRole="button"

@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { BookingDetailsScreen } from '@/features/bookings/screens/BookingDetailsScreen';
+import { CustomerFeedbackScreen } from '@/features/feedback/screens/CustomerFeedbackScreen';
 import { KikiChatScreen } from '@/features/kiki/screens/KikiChatScreen';
 import { ForgotPasswordScreen } from '@/features/auth/screens/ForgotPasswordScreen';
 import { ResetPasswordScreen } from '@/features/auth/screens/ResetPasswordScreen';
@@ -26,10 +27,17 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export function AppNavigator() {
   const { colors } = useTheme();
   return (
-    <Stack.Navigator
-      screenOptions={createDefaultStackHeaderOptions(colors)}
-    >
-      <Stack.Screen name="MainTabs" component={MainTabNavigator} options={{ headerShown: false, title: 'Home' }} />
+    <Stack.Navigator screenOptions={createDefaultStackHeaderOptions(colors)}>
+      <Stack.Screen
+        name="MainTabs"
+        component={MainTabNavigator}
+        options={{ headerShown: false, title: 'Home' }}
+      />
+      <Stack.Screen
+        name="CustomerFeedback"
+        component={CustomerFeedbackScreen}
+        options={{ title: 'Help us improve' }}
+      />
       <Stack.Screen
         name="KikiChat"
         component={KikiChatScreen}
@@ -110,7 +118,9 @@ export function AppNavigator() {
               style={headerBackStyles.button}
             >
               <Ionicons name="chevron-back" size={30} color={colors.textPrimary} />
-              <Text style={[headerBackStyles.text, { color: colors.textPrimary }]}>Home</Text>
+              <Text style={[headerBackStyles.text, { color: colors.textPrimary }]}>
+                Home
+              </Text>
             </Pressable>
           ),
         })}

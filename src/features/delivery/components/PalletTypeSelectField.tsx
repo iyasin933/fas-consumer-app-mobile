@@ -3,7 +3,10 @@ import { memo, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
-import { PALLET_TYPE_OPTIONS, palletTypeLabel } from '@/features/delivery/constants/palletTypes';
+import {
+  PALLET_TYPE_OPTIONS,
+  palletTypeLabel,
+} from '@/features/delivery/constants/palletTypes';
 import { PalletTypePickerModal } from '@/features/delivery/components/PalletTypePickerModal';
 import { spacing } from '@/shared/theme/spacing';
 import { typography } from '@/shared/theme/typography';
@@ -13,7 +16,10 @@ type Props = {
   onChange: (value: string) => void;
 };
 
-export const PalletTypeSelectField = memo(function PalletTypeSelectField({ value, onChange }: Props) {
+export const PalletTypeSelectField = memo(function PalletTypeSelectField({
+  value,
+  onChange,
+}: Props) {
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
 
@@ -28,7 +34,12 @@ export const PalletTypeSelectField = memo(function PalletTypeSelectField({ value
           borderBottomWidth: 2,
           borderBottomColor: colors.primary,
         },
-        txt: { fontSize: typography.fontSize.md, color: colors.textPrimary, flex: 1, paddingRight: spacing.sm },
+        txt: {
+          fontSize: typography.fontSize.md,
+          color: colors.textPrimary,
+          flex: 1,
+          paddingRight: spacing.sm,
+        },
         ph: { color: colors.muted },
       }),
     [colors.muted, colors.primary, colors.textPrimary],

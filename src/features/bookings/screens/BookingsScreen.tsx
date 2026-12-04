@@ -39,7 +39,11 @@ import type { ThemeColors } from '@/shared/theme/colors';
 import { spacing } from '@/shared/theme/spacing';
 import { typography } from '@/shared/theme/typography';
 import type { ActiveTripCardVm } from '@/types/activeTrip.types';
-import type { AppStackParamList, BookingsStatusTab, MainTabParamList } from '@/types/navigation.types';
+import type {
+  AppStackParamList,
+  BookingsStatusTab,
+  MainTabParamList,
+} from '@/types/navigation.types';
 
 type LoadStatusTab = BookingsStatusTab;
 
@@ -157,7 +161,10 @@ export function BookingsScreen() {
 
   const activeCount = useMemo(() => bookings.filter(isActiveLoad).length, [bookings]);
   const pendingCount = useMemo(() => bookings.filter(isPendingLoad).length, [bookings]);
-  const completedCount = useMemo(() => bookings.filter(isCompletedLoad).length, [bookings]);
+  const completedCount = useMemo(
+    () => bookings.filter(isCompletedLoad).length,
+    [bookings],
+  );
   const expiredCount = useMemo(() => bookings.filter(isExpiredLoad).length, [bookings]);
   const failedCount = useMemo(() => bookings.filter(isFailedLoad).length, [bookings]);
 
@@ -196,15 +203,8 @@ export function BookingsScreen() {
     // Match both DropYou identities (short public load id like DY-12345678 and
     // the booking UUID) and the TEG load id. Partial, case-insensitive.
     return byStatus.filter((trip) => {
-      const candidates = [
-        trip.loadId,
-        trip.publicLoadId,
-        trip.id,
-        trip.bookingId,
-      ];
-      return candidates.some((value) =>
-        value.toLowerCase().includes(normalizedQuery),
-      );
+      const candidates = [trip.loadId, trip.publicLoadId, trip.id, trip.bookingId];
+      return candidates.some((value) => value.toLowerCase().includes(normalizedQuery));
     });
   }, [activeStatusTab, bookings, normalizedQuery]);
 

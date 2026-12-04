@@ -17,7 +17,13 @@ type Props = {
  * Renders the white bar background with rounded top corners and a
  * smooth curved notch at the centre for the floating action button.
  */
-export function LiquidTabBarLayer({ width, height, cornerRadius, notchRadius, notchControlLength }: Props) {
+export function LiquidTabBarLayer({
+  width,
+  height,
+  cornerRadius,
+  notchRadius,
+  notchControlLength,
+}: Props) {
   const { colors: themeColors } = useTheme();
   const colors = themeColors ?? lightColors;
   const w = Math.max(1, width);
@@ -25,12 +31,7 @@ export function LiquidTabBarLayer({ width, height, cornerRadius, notchRadius, no
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg
-        width={w}
-        height={height}
-        style={styles.svg}
-        pointerEvents="none"
-      >
+      <Svg width={w} height={height} style={styles.svg} pointerEvents="none">
         <Path d={d} fill={colors.surface} />
       </Svg>
     </View>

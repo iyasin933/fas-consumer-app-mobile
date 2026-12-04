@@ -59,8 +59,7 @@ export async function* streamKikiChat(
       signal: abortSignal,
     });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : 'Failed to connect';
+    const message = err instanceof Error ? err.message : 'Failed to connect';
     yield { type: 'error', message };
     return;
   }
@@ -115,8 +114,7 @@ export async function* streamKikiChat(
           }
           try {
             const parsed = JSON.parse(jsonStr) as Record<string, unknown>;
-            const eventType =
-              typeof parsed.type === 'string' ? parsed.type : 'unknown';
+            const eventType = typeof parsed.type === 'string' ? parsed.type : 'unknown';
             if (__DEV__ && eventType.startsWith('tool-')) {
               console.warn('[KikiChatApi] stream event', eventType, parsed);
             }
@@ -187,7 +185,7 @@ async function* parseSSEChunk(
         typeof parsed.toolName === 'string'
           ? parsed.toolName
           : toolCallId
-            ? toolNames.get(toolCallId) ?? ''
+            ? (toolNames.get(toolCallId) ?? '')
             : '';
       if (toolCallId && toolName) toolNames.set(toolCallId, toolName);
       yield {
@@ -207,7 +205,7 @@ async function* parseSSEChunk(
         typeof parsed.toolName === 'string'
           ? parsed.toolName
           : toolCallId
-            ? toolNames.get(toolCallId) ?? ''
+            ? (toolNames.get(toolCallId) ?? '')
             : '';
       yield {
         type: 'tool-call',

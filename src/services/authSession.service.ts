@@ -112,8 +112,14 @@ export async function updateProfile(params: {
 
 export async function uploadProfileImage(
   input: authApi.ProfileImageUploadInput,
-): Promise<string> {
-  return authApi.uploadProfileImage(input);
+): Promise<void> {
+  const ownerId = pickUserIdFromProfile(useAuthStore.getState().user);
+  const avatar = await authApi.uploadProfileImage(input);
+  const { user, setAuthedUser } = useAuthStore.getState();
+  if (user && ownerId !== null && ownerId === pickUserIdFromProfile(user)) {
+    setAuthedUser({ ...user, avatar });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
+  }
 }
 
 export async function hydrateAuthSession(): Promise<void> {

@@ -39,7 +39,11 @@ export function useCurrentLocation(autoRequest = true) {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         if (mountedRef.current) {
-          setState({ coords: null, status: 'denied', error: 'Location permission denied' });
+          setState({
+            coords: null,
+            status: 'denied',
+            error: 'Location permission denied',
+          });
         }
         return null;
       }

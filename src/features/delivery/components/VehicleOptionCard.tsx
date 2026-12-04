@@ -205,7 +205,11 @@ export const VehicleOptionCard = memo(function VehicleOptionCard({
     >
       <View style={styles.cornerGraphic} pointerEvents="none">
         <View style={styles.routeLine} />
-        <Image source={src} style={styles.vehicleImage} accessibilityIgnoresInvertColors />
+        <Image
+          source={src}
+          style={styles.vehicleImage}
+          accessibilityIgnoresInvertColors
+        />
         <View style={styles.arrowBubble}>
           <Ionicons name="arrow-forward" size={17} color="#ffffff" />
         </View>

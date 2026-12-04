@@ -127,7 +127,13 @@ export function GoogleSignInButton({
         handled.current = false;
       }
     })();
-  }, [googleAuthPlatform, redirectUri, request?.codeVerifier, response, signInWithGoogleToken]);
+  }, [
+    googleAuthPlatform,
+    redirectUri,
+    request?.codeVerifier,
+    response,
+    signInWithGoogleToken,
+  ]);
 
   const onPress = useCallback(() => {
     if (!hasPlatformClientId) {

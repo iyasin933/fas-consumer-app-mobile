@@ -437,17 +437,21 @@ export function NotificationsScreen() {
         } catch (err) {
           const message =
             err instanceof Error ? err.message : 'Failed to load booking details.';
-          console.warn(
-            `[Notifications] GET /dropyou/load-by-id/${id} failed`,
-            err,
-          );
+          console.warn(`[Notifications] GET /dropyou/load-by-id/${id} failed`, err);
           setDetailsError(id, message);
         } finally {
           setDetailsLoading(id, false);
         }
       })();
     },
-    [clearDetailsError, detailsByBookingId, loadingByBookingId, setDetails, setDetailsError, setDetailsLoading],
+    [
+      clearDetailsError,
+      detailsByBookingId,
+      loadingByBookingId,
+      setDetails,
+      setDetailsError,
+      setDetailsLoading,
+    ],
   );
 
   const handleBookingPress = useCallback(
@@ -671,8 +675,7 @@ function QuoteNotificationCard({
     if (quote.bookingId) ensureDetails(quote.bookingId);
   }, [ensureDetails, quote.bookingId]);
 
-  const hasRoute =
-    Boolean(postcodes.pickup) || Boolean(postcodes.dropoff);
+  const hasRoute = Boolean(postcodes.pickup) || Boolean(postcodes.dropoff);
 
   return (
     <IllustratedActionCard

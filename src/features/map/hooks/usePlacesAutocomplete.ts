@@ -38,7 +38,10 @@ function makeSessionToken(): string {
  * A single in-flight request is cancelled with AbortController whenever the
  * input changes; results arrive in query order.
  */
-export function usePlacesAutocomplete(query: string, bias?: { lat: number; lng: number }) {
+export function usePlacesAutocomplete(
+  query: string,
+  bias?: { lat: number; lng: number },
+) {
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const sessionTokenRef = useRef<string>(makeSessionToken());
@@ -130,7 +133,10 @@ type PlacePredictionApi = {
  *    failing open.
  */
 export class PlacesDetailsError extends Error {
-  constructor(message: string, public readonly status?: string) {
+  constructor(
+    message: string,
+    public readonly status?: string,
+  ) {
     super(message);
     this.name = 'PlacesDetailsError';
   }
@@ -162,7 +168,9 @@ function componentValue(
   return component?.long_name ?? component?.short_name ?? '';
 }
 
-function streetAddressFromComponents(components: PlaceAddressComponentApi[] | undefined): string {
+function streetAddressFromComponents(
+  components: PlaceAddressComponentApi[] | undefined,
+): string {
   const streetNumber = componentValue(components, ['street_number']);
   const route = componentValue(components, ['route']);
   const premise = componentValue(components, ['premise', 'subpremise']);
@@ -206,7 +214,10 @@ export async function fetchPlaceDetails(placeId: string): Promise<PlaceDetails> 
       );
     }
     if (!isUkPlace(json.result.address_components)) {
-      throw new PlacesDetailsError('Please choose an address in the UK.', 'OUT_OF_REGION');
+      throw new PlacesDetailsError(
+        'Please choose an address in the UK.',
+        'OUT_OF_REGION',
+      );
     }
 
     return {

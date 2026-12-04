@@ -1,6 +1,13 @@
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useIsFocused, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  Alert,
+  Platform,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
@@ -19,6 +26,7 @@ import {
   type DeliveryBottomSheetHandle,
 } from '@/features/map/components/DeliveryBottomSheet';
 import { FloatingMapButtons } from '@/features/map/components/FloatingMapButtons';
+import { MapDeliverySummary } from '@/features/map/components/MapDeliverySummary';
 import { MapLayer, type MapLayerHandle } from '@/features/map/components/MapLayer';
 import { MapRecenterButton } from '@/features/map/components/MapRecenterButton';
 import { PlacesAutocompleteModal } from '@/features/map/components/PlacesAutocompleteModal';
@@ -46,8 +54,12 @@ import {
 import { useMapColors } from '@/features/map/theme/useMapColors';
 import type { LatLng, PlaceValue, PlacesTarget } from '@/features/map/types';
 import { MAX_STOPS } from '@/features/map/types';
+import { getRoadRouteKey, getRoadRouteWaypoints } from '@/features/map/utils/roadRoute';
 import { useAuthStore } from '@/store/authStore';
-import type { MainTabParamList, MapTabScreenNavigationProp } from '@/types/navigation.types';
+import type {
+  MainTabParamList,
+  MapTabScreenNavigationProp,
+} from '@/types/navigation.types';
 
 /**
  * Rough haversine-based travel estimate used only as a graceful fallback when
@@ -160,9 +172,10 @@ const KNOWN_DIAL_CODES = new Set([
 ]);
 
 /** Split a full international phone (e.g. +447497227114) into dial code + local. */
-function splitRecipientPhone(
-  full: string | undefined,
-): { dialCode: string; local: string } {
+function splitRecipientPhone(full: string | undefined): {
+  dialCode: string;
+  local: string;
+} {
   if (!full) return { dialCode: '+44', local: '' };
   const cleaned = full.replace(/[\s\-()]/g, '');
   if (!cleaned.startsWith('+')) return { dialCode: '+44', local: cleaned };
@@ -177,7 +190,7 @@ function splitRecipientPhone(
 
 /**
  * Map Delivery screen — composes:
- *  1. Full-screen Google/Apple map with pins + polyline + pulsing location.
+ *  1. Full-screen Google/Apple map with route pins, a polyline, and the current location.
  *  2. Floating back / kebab buttons.
  *  3. Bottom sheet with tabs + draggable stop list + proceed.
  *  4. A full-screen Places modal (single instance used by every field).
@@ -216,6 +229,7 @@ export function MapScreen() {
   const routeFitBottomPadding = narrow ? 380 : 420;
 
   const { coords, refresh } = useCurrentLocation(true);
+  const isFocused = useIsFocused();
   const { reverse } = useReverseGeocode();
   const { fetchEta } = useDirectionsEta();
 
@@ -224,6 +238,7 @@ export function MapScreen() {
   const initialSnapIndex = route.params?.initialSnapIndex ?? 1;
 
   const [placesTarget, setPlacesTarget] = useState<PlacesTarget | null>(null);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [routeCoords, setRouteCoords] = useState<LatLng[]>([]);
   const [sheetIndex, setSheetIndex] = useState(initialSnapIndex);
   // Mirror the current `placesTarget` in a ref so the modal's optimistic-close
@@ -294,13 +309,20 @@ export function MapScreen() {
     actionFooterTopPadding + actionFooterButtonHeight + actionFooterBottomPadding;
   const proceedEnabled = canProceed(rows, tab);
   const routeSummaryLabel =
-    pickupRow?.place && dropoffRow?.place && routeDurationSec != null && routeDistanceM != null
+    pickupRow?.place &&
+    dropoffRow?.place &&
+    routeDurationSec != null &&
+    routeDistanceM != null
       ? `${formatRouteDistance(routeDistanceM)} • ${formatRouteDuration(routeDurationSec)}`
       : null;
   const stopCount = rows.filter((r) => r.kind === 'stop').length;
   const footerBottom = useSharedValue(bottomNavInset);
-  const pickupKey = pickupRow?.place ? `${pickupRow.place.lat},${pickupRow.place.lng}` : '';
-  const dropoffKey = dropoffRow?.place ? `${dropoffRow.place.lat},${dropoffRow.place.lng}` : '';
+  const pickupKey = pickupRow?.place
+    ? `${pickupRow.place.lat},${pickupRow.place.lng}`
+    : '';
+  const dropoffKey = dropoffRow?.place
+    ? `${dropoffRow.place.lat},${dropoffRow.place.lng}`
+    : '';
   const stopsKey = rows
     .filter((r) => r.kind === 'stop' && r.place)
     .map((r) => `${r.place!.lat},${r.place!.lng}`)
@@ -334,9 +356,7 @@ export function MapScreen() {
     }
 
     let cancelled = false;
-    const waypoints = rows
-      .filter((r) => r.kind === 'stop' && r.place)
-      .map((r) => ({ latitude: r.place!.lat, longitude: r.place!.lng }));
+    const waypoints = getRoadRouteWaypoints(rows);
 
     // Same merge as ScheduledPills / validation: pickup calendar + time-of-day.
     // `Date.parse(window.fromISO)` alone ignores a changed date pill until the time is re-saved.
@@ -346,32 +366,50 @@ export function MapScreen() {
 
     void (async () => {
       const origin = { latitude: pickupRow.place!.lat, longitude: pickupRow.place!.lng };
-      const destination = { latitude: dropoffRow.place!.lat, longitude: dropoffRow.place!.lng };
+      const destination = {
+        latitude: dropoffRow.place!.lat,
+        longitude: dropoffRow.place!.lng,
+      };
       setRouteCoords([origin, ...waypoints, destination]);
 
       const eta = await fetchEta({ origin, destination, waypoints, departureMs });
       if (cancelled) return;
 
+      const roadRoute =
+        eta && eta.routeCoords.length >= 2
+          ? {
+              key: getRoadRouteKey(origin, destination, waypoints),
+              coordinates: eta.routeCoords,
+            }
+          : null;
       let durationSec: number;
       let distanceM: number;
       if (eta) {
         durationSec = eta.durationSec;
         distanceM = eta.distanceM;
-        setRouteCoords(eta.routeCoords.length >= 2 ? eta.routeCoords : [origin, ...waypoints, destination]);
+        setRouteCoords(
+          eta.routeCoords.length >= 2
+            ? eta.routeCoords
+            : [origin, ...waypoints, destination],
+        );
       } else {
         // Graceful fallback — sum haversine distance across the full route and
         // convert to seconds using an average urban speed. This means the pill
         // always shows *something* even if Directions API isn't enabled.
         const points = [origin, ...waypoints, destination];
         let km = 0;
-        for (let i = 1; i < points.length; i += 1) km += haversineKm(points[i - 1], points[i]);
+        for (let i = 1; i < points.length; i += 1)
+          km += haversineKm(points[i - 1], points[i]);
         durationSec = Math.max(60, Math.round((km / AVG_URBAN_SPEED_KMH) * 3600));
         distanceM = Math.max(1, Math.round(km * 1000));
         setRouteCoords([origin, ...waypoints, destination]);
       }
 
-      setRouteMetrics(durationSec, distanceM);
-      const routeFrame = eta?.routeCoords && eta.routeCoords.length >= 2 ? eta.routeCoords : [origin, ...waypoints, destination];
+      setRouteMetrics(durationSec, distanceM, roadRoute);
+      const routeFrame =
+        eta?.routeCoords && eta.routeCoords.length >= 2
+          ? eta.routeCoords
+          : [origin, ...waypoints, destination];
       mapRef.current?.fitRoute(routeFrame, {
         top: routeFitTopPadding,
         right: routeFitSidePadding,
@@ -450,7 +488,10 @@ export function MapScreen() {
 
     const fallbackPlace = pickupRow?.place ?? dropoffRow?.place;
     if (fallbackPlace) {
-      mapRef.current?.animateTo({ latitude: fallbackPlace.lat, longitude: fallbackPlace.lng });
+      mapRef.current?.animateTo({
+        latitude: fallbackPlace.lat,
+        longitude: fallbackPlace.lng,
+      });
       return;
     }
 
@@ -471,6 +512,13 @@ export function MapScreen() {
     placesTargetRef.current = target;
     setPlacesTarget(target);
   }, []);
+
+  const closeSummary = useCallback(() => setSummaryOpen(false), []);
+
+  const addPickupFromSummary = useCallback(() => {
+    closeSummary();
+    openPlaces({ kind: 'pickup' });
+  }, [closeSummary, openPlaces]);
 
   const closePlaces = useCallback(() => {
     setPlacesTarget(null);
@@ -530,8 +578,7 @@ export function MapScreen() {
     }
     const rev = await reverse(pos.latitude, pos.longitude);
     writePlaceToTarget(target, {
-      address:
-        rev?.address ?? `${pos.latitude.toFixed(5)}, ${pos.longitude.toFixed(5)}`,
+      address: rev?.address ?? `${pos.latitude.toFixed(5)}, ${pos.longitude.toFixed(5)}`,
       lat: pos.latitude,
       lng: pos.longitude,
       placeId: rev?.placeId,
@@ -553,7 +600,10 @@ export function MapScreen() {
   const handlePickupGps = useCallback(async () => {
     const pos = coords ?? (await refresh());
     if (!pos) {
-      Alert.alert('Location unavailable', 'Please enable location services and try again.');
+      Alert.alert(
+        'Location unavailable',
+        'Please enable location services and try again.',
+      );
       return;
     }
     mapRef.current?.animateTo(pos);
@@ -571,13 +621,12 @@ export function MapScreen() {
       const pickup = rows.find((r) => r.kind === 'pickup');
       const dropoff = rows.find((r) => r.kind === 'dropoff');
       const addressesOk = Boolean(pickup?.place?.address && dropoff?.place?.address);
-      const orderErr = addressesOk && scheduledPickupDropoffComplete(rows)
-        ? getScheduledPickupDropoffOrderError(tab, rows)
-        : null;
+      const orderErr =
+        addressesOk && scheduledPickupDropoffComplete(rows)
+          ? getScheduledPickupDropoffOrderError(tab, rows)
+          : null;
       const scheduleMissing =
-        addressesOk &&
-        tab === 'scheduled' &&
-        !scheduledPickupDropoffComplete(rows);
+        addressesOk && tab === 'scheduled' && !scheduledPickupDropoffComplete(rows);
       setToast(
         orderErr ??
           (scheduleMissing
@@ -717,7 +766,7 @@ export function MapScreen() {
         */}
         <MapLayer
           ref={mapRef}
-          currentLocation={coords}
+          showUserLocation={isFocused && coords !== null}
           rows={rows}
           routeCoords={routeCoords}
           routeSummaryLabel={routeSummaryLabel}
@@ -727,14 +776,17 @@ export function MapScreen() {
           onBack={() => {
             if (navigation.canGoBack()) navigation.goBack();
           }}
-          onMenu={() => Alert.alert('Menu', 'No actions yet.')}
+          onMenu={() => setSummaryOpen(true)}
         />
 
         {sheetIndex < 2 ? (
           <MapRecenterButton
             accessibilityLabel="Recenter route map"
             onPress={recenterMap}
-            style={[styles.recenterButton, sheetIndex === 0 ? styles.recenterCollapsed : styles.recenterDefault]}
+            style={[
+              styles.recenterButton,
+              sheetIndex === 0 ? styles.recenterCollapsed : styles.recenterDefault,
+            ]}
           />
         ) : null}
 
@@ -786,7 +838,8 @@ export function MapScreen() {
               styles.toast,
               {
                 backgroundColor: c.toastBg,
-                bottom: bottomNavInset + actionFooterReservedHeight + actionFooterToastGap,
+                bottom:
+                  bottomNavInset + actionFooterReservedHeight + actionFooterToastGap,
               },
             ]}
             pointerEvents="none"
@@ -794,6 +847,15 @@ export function MapScreen() {
             <Text style={[styles.toastTxt, { color: c.toastText }]}>{toast}</Text>
           </Animated.View>
         )}
+
+        <MapDeliverySummary
+          visible={isFocused && summaryOpen}
+          rows={rows}
+          tab={tab}
+          routeEstimate={routeSummaryLabel}
+          onClose={closeSummary}
+          onAddPickup={addPickupFromSummary}
+        />
 
         {/* Last so z-index wins over map, sheet, and floating controls (not RN Modal). */}
         <PlacesAutocompleteModal
@@ -816,4 +878,3 @@ function placesTargetTitle(t: PlacesTarget | null): string {
   if (t.kind === 'stop') return 'Search stop location';
   return 'Search dropoff location';
 }
-

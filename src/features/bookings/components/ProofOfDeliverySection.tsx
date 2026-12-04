@@ -39,7 +39,9 @@ function asRecord(value: unknown): ObjectRecord | null {
 function valueAt(value: unknown, keys: string[]): string {
   const record = asRecord(value);
   if (!record) return '—';
-  const raw = keys.map((key) => record[key]).find((entry) => entry != null && entry !== '');
+  const raw = keys
+    .map((key) => record[key])
+    .find((entry) => entry != null && entry !== '');
   if (raw == null || raw === '') return '—';
   if (typeof raw === 'number' && Number.isFinite(raw)) return String(raw);
   if (typeof raw === 'string') {
@@ -52,7 +54,8 @@ function valueAt(value: unknown, keys: string[]): string {
 function formatDeliveredOn(value: string | null): string {
   if (!value) return '—';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value.replace('T', ' ').replace('Z', '') || '—';
+  if (Number.isNaN(date.getTime()))
+    return value.replace('T', ' ').replace('Z', '') || '—';
   try {
     return new Intl.DateTimeFormat('en-GB', {
       day: '2-digit',
@@ -263,7 +266,9 @@ export function ProofOfDeliverySection({ loadId }: Props) {
         setPod(null);
         setDocuments([]);
       } else {
-        setError(err instanceof Error ? err.message : 'Failed to load proof of delivery.');
+        setError(
+          err instanceof Error ? err.message : 'Failed to load proof of delivery.',
+        );
       }
     } finally {
       setLoading(false);
@@ -397,9 +402,7 @@ export function ProofOfDeliverySection({ loadId }: Props) {
               </View>
 
               <View style={styles.docsHeader}>
-                <Text style={styles.docsTitle}>
-                  Documents{documentCount(documents)}
-                </Text>
+                <Text style={styles.docsTitle}>Documents{documentCount(documents)}</Text>
               </View>
 
               {documents.length === 0 ? (

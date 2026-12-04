@@ -5,34 +5,34 @@ The wizard has completed a deep integration of PostHog analytics into the DropYo
 
 ## What was changed
 
-| Area | Files modified |
-|---|---|
-| Package installed | `posthog-react-native` via `npx expo install` |
-| Environment variables | `.env` — added `EXPO_PUBLIC_POSTHOG_API_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` |
-| Env config | `src/shared/config/env.ts` — exposed `posthogApiKey`, `posthogHost` |
-| Provider wired up | `src/application/App.tsx` — `PostHogAnalyticsProvider` wraps the app tree |
-| Screen tracking | `src/navigation/RootNavigator.tsx` — `posthog.screen()` on every navigation state change |
+| Area                   | Files modified                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Package installed      | `posthog-react-native` via `npx expo install`                                                                                     |
+| Environment variables  | `.env` — added `EXPO_PUBLIC_POSTHOG_API_KEY`, `EXPO_PUBLIC_POSTHOG_HOST`                                                          |
+| Env config             | `src/shared/config/env.ts` — exposed `posthogApiKey`, `posthogHost`                                                               |
+| Provider wired up      | `src/application/App.tsx` — `PostHogAnalyticsProvider` wraps the app tree                                                         |
+| Screen tracking        | `src/navigation/RootNavigator.tsx` — `posthog.screen()` on every navigation state change                                          |
 | Auth events & identify | `src/services/authSession.service.ts` — identify on sign-in / hydration, capture on sign-in, sign-up, sign-out, reset on sign-out |
-| Delivery funnel events | `src/features/delivery/screens/ChooseVehicleScreen.tsx` |
-| Quote events | `src/features/delivery/screens/ChooseQuotesScreen.tsx` |
-| Payment events | `src/features/delivery/screens/DeliveryPaymentScreen.tsx` |
-| Bookings events | `src/features/bookings/screens/BookingsScreen.tsx` |
+| Delivery funnel events | `src/features/delivery/screens/ChooseVehicleScreen.tsx`                                                                           |
+| Quote events           | `src/features/delivery/screens/ChooseQuotesScreen.tsx`                                                                            |
+| Payment events         | `src/features/delivery/screens/DeliveryPaymentScreen.tsx`                                                                         |
+| Bookings events        | `src/features/bookings/screens/BookingsScreen.tsx`                                                                                |
 
 ## Events instrumented
 
-| Event name | Description | File |
-|---|---|---|
-| `user_signed_in` | User successfully signs in (password, Google, or Apple) with `method` property | `src/services/authSession.service.ts` |
-| `user_signed_up` | User completes OTP verification and account is created | `src/services/authSession.service.ts` |
-| `user_signed_out` | User signs out; `posthog.reset()` called to unlink session | `src/services/authSession.service.ts` |
-| `vehicle_selected` | User selects a vehicle type on the Choose Vehicle screen | `src/features/delivery/screens/ChooseVehicleScreen.tsx` |
-| `load_created` | User successfully creates a delivery load and proceeds to quotes | `src/features/delivery/screens/ChooseVehicleScreen.tsx` |
-| `quote_accepted` | User accepts a driver quote and proceeds to payment | `src/features/delivery/screens/ChooseQuotesScreen.tsx` |
-| `booking_cancelled` | User cancels a booking while waiting for driver quotes | `src/features/delivery/screens/ChooseQuotesScreen.tsx` |
-| `payment_initiated` | User taps Pay on the delivery payment screen | `src/features/delivery/screens/DeliveryPaymentScreen.tsx` |
-| `payment_completed` | Payment and load allocation succeed — booking confirmed | `src/features/delivery/screens/DeliveryPaymentScreen.tsx` |
-| `payment_failed` | Payment or load allocation fails | `src/features/delivery/screens/DeliveryPaymentScreen.tsx` |
-| `booking_viewed` | User taps a booking card to view its details | `src/features/bookings/screens/BookingsScreen.tsx` |
+| Event name          | Description                                                                    | File                                                      |
+| ------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `user_signed_in`    | User successfully signs in (password, Google, or Apple) with `method` property | `src/services/authSession.service.ts`                     |
+| `user_signed_up`    | User completes OTP verification and account is created                         | `src/services/authSession.service.ts`                     |
+| `user_signed_out`   | User signs out; `posthog.reset()` called to unlink session                     | `src/services/authSession.service.ts`                     |
+| `vehicle_selected`  | User selects a vehicle type on the Choose Vehicle screen                       | `src/features/delivery/screens/ChooseVehicleScreen.tsx`   |
+| `load_created`      | User successfully creates a delivery load and proceeds to quotes               | `src/features/delivery/screens/ChooseVehicleScreen.tsx`   |
+| `quote_accepted`    | User accepts a driver quote and proceeds to payment                            | `src/features/delivery/screens/ChooseQuotesScreen.tsx`    |
+| `booking_cancelled` | User cancels a booking while waiting for driver quotes                         | `src/features/delivery/screens/ChooseQuotesScreen.tsx`    |
+| `payment_initiated` | User taps Pay on the delivery payment screen                                   | `src/features/delivery/screens/DeliveryPaymentScreen.tsx` |
+| `payment_completed` | Payment and load allocation succeed — booking confirmed                        | `src/features/delivery/screens/DeliveryPaymentScreen.tsx` |
+| `payment_failed`    | Payment or load allocation fails                                               | `src/features/delivery/screens/DeliveryPaymentScreen.tsx` |
+| `booking_viewed`    | User taps a booking card to view its details                                   | `src/features/bookings/screens/BookingsScreen.tsx`        |
 
 ## Next steps
 

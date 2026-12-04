@@ -27,7 +27,12 @@ export function ProceedButton({ enabled, onPress, style }: Props) {
         },
         disabled: { opacity: 0.4 },
         pressed: { opacity: 0.85 },
-        label: { color: '#ffffff', fontSize: narrow ? 15 : 16, fontWeight: '800', letterSpacing: 0.3 },
+        label: {
+          color: '#ffffff',
+          fontSize: narrow ? 15 : 16,
+          fontWeight: '800',
+          letterSpacing: 0.3,
+        },
       }),
     [narrow],
   );

@@ -35,7 +35,8 @@ export type UpdateProfileDto = {
 export type ProfileImageUploadInput = {
   uri: string;
   contentType: string;
-  fileSize?: number | null;
+  fileName?: string | null;
+  file?: Blob;
 };
 
 function withTokens(data: unknown): AuthTokensResult {
@@ -264,88 +265,32 @@ export async function updateProfile(
   return data;
 }
 
-function readSignedUpload(data: unknown): { key: string; url: string } {
-  const root = data as Record<string, unknown>;
-  const result = root?.result as Record<string, unknown> | undefined;
-  const nested = result?.data as Record<string, unknown> | undefined;
-  const key = nested?.key;
-  const url = nested?.url;
-  if (typeof key !== 'string' || typeof url !== 'string') {
-    throw new Error('Missing upload credentials.');
-  }
-  return { key, url };
-}
-
-function readPublicUploadUrl(data: unknown): string {
-  const root = data as Record<string, unknown>;
-  const result = root?.result as Record<string, unknown> | undefined;
-  const signedUrl = result?.signedUrl;
-  if (typeof signedUrl !== 'string' || !signedUrl) {
-    throw new Error('Could not retrieve uploaded image URL.');
-  }
-  return signedUrl;
-}
-
-function logProfileImageUpload(message: string, details?: Record<string, unknown>) {
-  if (typeof __DEV__ !== 'undefined' && __DEV__) {
-    console.log(`[profile-image-upload] ${message}`, details ?? '');
-  }
-}
-
 export async function uploadProfileImage(
   input: ProfileImageUploadInput,
 ): Promise<string> {
-  const fileType = input.contentType.split('/')[1] ?? 'jpg';
-  const fileSizeMb =
-    input.fileSize && Number.isFinite(input.fileSize)
-      ? Math.round((input.fileSize / (1024 * 1024)) * 100) / 100
-      : 1;
-
-  logProfileImageUpload('requesting signed upload URL', {
-    contentType: input.contentType,
-    fileType,
-    fileSizeMb,
-  });
-  const { data } = await api.post<unknown>('/docs/signed-url', {
-    fileType,
-    fileSize: fileSizeMb,
-    contentType: input.contentType,
-  });
-  const signed = readSignedUpload(data);
-  logProfileImageUpload('signed upload URL received', { key: signed.key });
-
-  logProfileImageUpload('reading local image file', { uri: input.uri });
-  const fileResponse = await fetch(input.uri);
-  logProfileImageUpload('local image file read', {
-    ok: fileResponse.ok,
-    status: fileResponse.status,
-  });
-  const blob = await fileResponse.blob();
-  logProfileImageUpload('uploading image bytes', {
-    key: signed.key,
-    blobSize: blob.size,
-    contentType: input.contentType,
-  });
-  const uploadResponse = await fetch(signed.url, {
-    method: 'PUT',
-    body: blob,
-    headers: {
-      'Content-Type': input.contentType,
-    },
-  });
-  logProfileImageUpload('upload response received', {
-    key: signed.key,
-    ok: uploadResponse.ok,
-    status: uploadResponse.status,
-  });
-  if (!uploadResponse.ok) {
-    throw new Error('Image upload failed.');
+  const form = new FormData();
+  const name = input.fileName || 'profile-photo.jpg';
+  if (input.file) {
+    form.append('photo', input.file, name);
+  } else {
+    form.append('photo', { uri: input.uri, name, type: input.contentType } as unknown as Blob);
   }
-  logProfileImageUpload('requesting public read URL', { key: signed.key });
-  const { data: publicData } = await api.get<unknown>(`/docs/signed-url/${signed.key}`);
-  const publicUrl = readPublicUploadUrl(publicData);
-  logProfileImageUpload('public read URL received', { key: signed.key });
-  return publicUrl;
+
+  try {
+    const { data } = await api.post<{ result?: { avatar?: string } }>(
+      '/docs/profile-image',
+      form,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    );
+    if (data.result?.avatar) return data.result.avatar;
+  } catch (error) {
+    if (!isAxiosError(error)) throw error;
+    if (error.response?.status === 413) {
+      throw new Error('Choose a photo that is 10 MB or smaller.');
+    }
+    throw new Error(readApiMessage(error.response?.data) || 'Could not upload your photo.');
+  }
+  throw new Error('The server did not return your profile photo.');
 }
 
 /**

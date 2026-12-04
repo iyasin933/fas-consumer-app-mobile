@@ -1,8 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import {
-  Platform,
-  Vibration,
-} from 'react-native';
+import { Platform, Vibration } from 'react-native';
 import {
   createContext,
   useCallback,
@@ -197,75 +194,79 @@ export function LoadQuotesSocketProvider({ children }: PropsWithChildren) {
     [queryClient, userId],
   );
 
-  const attachQuoteListeners = useCallback((socket: Socket) => {
-    const logServerTiming = (event: string, key?: string) => {
-      if (!__DEV__) return;
-      const now = Date.now();
-      const timingKey = key ? `${event}:${key}` : event;
-      const previous = lastServerEventAtRef.current[timingKey];
-      lastServerEventAtRef.current[timingKey] = now;
-      console.log('[LoadQuotesSocket] server data timing', {
-        event,
-        key,
-        receivedAt: new Date(now).toISOString(),
-        deltaMs: previous == null ? null : now - previous,
-        deltaSeconds: previous == null ? null : Number(((now - previous) / 1000).toFixed(2)),
-      });
-    };
+  const attachQuoteListeners = useCallback(
+    (socket: Socket) => {
+      const logServerTiming = (event: string, key?: string) => {
+        if (!__DEV__) return;
+        const now = Date.now();
+        const timingKey = key ? `${event}:${key}` : event;
+        const previous = lastServerEventAtRef.current[timingKey];
+        lastServerEventAtRef.current[timingKey] = now;
+        console.log('[LoadQuotesSocket] server data timing', {
+          event,
+          key,
+          receivedAt: new Date(now).toISOString(),
+          deltaMs: previous == null ? null : now - previous,
+          deltaSeconds:
+            previous == null ? null : Number(((now - previous) / 1000).toFixed(2)),
+        });
+      };
 
-    const logPayload = (event: string, data: unknown) => {
-      if (!__DEV__) return;
-      try {
-        console.log(`[LoadQuotesSocket] ← ${event}`, JSON.stringify(data, null, 2));
-      } catch {
-        console.log(`[LoadQuotesSocket] ← ${event}`, data);
-      }
-    };
+      const logPayload = (event: string, data: unknown) => {
+        if (!__DEV__) return;
+        try {
+          console.log(`[LoadQuotesSocket] ← ${event}`, JSON.stringify(data, null, 2));
+        } catch {
+          console.log(`[LoadQuotesSocket] ← ${event}`, data);
+        }
+      };
 
-    const onDropyou = (data: unknown) => {
-      const row = asRecord(data);
-      const loadId = stringFrom(
-        asRecord(row?.quote)?.loadId ??
-          asRecord(row?.quote)?.load_id ??
-          row?.loadId ??
-          row?.load_id,
-      );
-      logServerTiming('dropyou_quote_received', loadId);
-      logPayload('dropyou_quote_received', data);
-      const added = useLoadQuotesStore
-        .getState()
-        .ingestQuote(data, 'dropyou_quote_received');
-      if (added) notifyNewQuote(loadId);
-    };
-    const onTeg = (data: unknown) => {
-      const row = asRecord(data);
-      const loadId = stringFrom(
-        asRecord(row?.quote)?.loadId ??
-          asRecord(row?.quote)?.load_id ??
-          row?.loadId ??
-          row?.load_id,
-      );
-      logServerTiming('teg_quotes', loadId);
-      logPayload('teg_quotes', data);
-      const added = useLoadQuotesStore.getState().ingestQuote(data, 'teg_quotes');
-      if (added) notifyNewQuote(loadId);
-    };
-    const onVehicleLocation = (data: unknown) => {
-      const normalized = normalizeVehicleLocation(data);
-      logServerTiming('vehicle_location_updates', normalized?.vehicleId);
-      logPayload('vehicle_location_updates', data);
-      if (!normalized) return;
-      setVehicleLocations((prev) => ({ ...prev, [normalized.vehicleId]: normalized }));
-    };
-    socket.on('dropyou_quote_received', onDropyou);
-    socket.on('teg_quotes', onTeg);
-    socket.on('vehicle_location_updates', onVehicleLocation);
-    return () => {
-      socket.off('dropyou_quote_received', onDropyou);
-      socket.off('teg_quotes', onTeg);
-      socket.off('vehicle_location_updates', onVehicleLocation);
-    };
-  }, [notifyNewQuote]);
+      const onDropyou = (data: unknown) => {
+        const row = asRecord(data);
+        const loadId = stringFrom(
+          asRecord(row?.quote)?.loadId ??
+            asRecord(row?.quote)?.load_id ??
+            row?.loadId ??
+            row?.load_id,
+        );
+        logServerTiming('dropyou_quote_received', loadId);
+        logPayload('dropyou_quote_received', data);
+        const added = useLoadQuotesStore
+          .getState()
+          .ingestQuote(data, 'dropyou_quote_received');
+        if (added) notifyNewQuote(loadId);
+      };
+      const onTeg = (data: unknown) => {
+        const row = asRecord(data);
+        const loadId = stringFrom(
+          asRecord(row?.quote)?.loadId ??
+            asRecord(row?.quote)?.load_id ??
+            row?.loadId ??
+            row?.load_id,
+        );
+        logServerTiming('teg_quotes', loadId);
+        logPayload('teg_quotes', data);
+        const added = useLoadQuotesStore.getState().ingestQuote(data, 'teg_quotes');
+        if (added) notifyNewQuote(loadId);
+      };
+      const onVehicleLocation = (data: unknown) => {
+        const normalized = normalizeVehicleLocation(data);
+        logServerTiming('vehicle_location_updates', normalized?.vehicleId);
+        logPayload('vehicle_location_updates', data);
+        if (!normalized) return;
+        setVehicleLocations((prev) => ({ ...prev, [normalized.vehicleId]: normalized }));
+      };
+      socket.on('dropyou_quote_received', onDropyou);
+      socket.on('teg_quotes', onTeg);
+      socket.on('vehicle_location_updates', onVehicleLocation);
+      return () => {
+        socket.off('dropyou_quote_received', onDropyou);
+        socket.off('teg_quotes', onTeg);
+        socket.off('vehicle_location_updates', onVehicleLocation);
+      };
+    },
+    [notifyNewQuote],
+  );
 
   const emitJoinRooms = useCallback((socket: Socket, uid: number) => {
     socket.emit('join_user', { userId: uid });

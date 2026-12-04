@@ -125,7 +125,11 @@ export function UsersListView({
       contentContainerStyle={styles.listContent}
       refreshControl={
         onRefresh ? (
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
         ) : undefined
       }
     />

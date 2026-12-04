@@ -60,7 +60,11 @@ export function FloatingMapButtons({ onBack, onMenu }: Props) {
   const btnBg = { backgroundColor: c.surface };
   const iconColor = c.textPrimary;
   return (
-    <SafeAreaView pointerEvents="box-none" style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      pointerEvents="box-none"
+      style={styles.safe}
+      edges={['top', 'left', 'right']}
+    >
       <View style={styles.row} pointerEvents="box-none">
         <Pressable
           style={({ pressed }) => [styles.btn, btnBg, pressed && styles.btnPressed]}
@@ -73,10 +77,15 @@ export function FloatingMapButtons({ onBack, onMenu }: Props) {
         <Pressable
           style={({ pressed }) => [styles.btn, btnBg, pressed && styles.btnPressed]}
           onPress={onMenu}
-          accessibilityLabel="More options"
+          accessibilityRole="button"
+          accessibilityLabel="Open delivery summary"
           hitSlop={8}
         >
-          <Ionicons name="ellipsis-horizontal" size={narrow ? 20 : 22} color={iconColor} />
+          <Ionicons
+            name="ellipsis-horizontal"
+            size={narrow ? 20 : 22}
+            color={iconColor}
+          />
         </Pressable>
       </View>
     </SafeAreaView>

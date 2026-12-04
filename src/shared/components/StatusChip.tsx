@@ -13,13 +13,23 @@ type Props = {
 
 function toneForStatus(label: string): StatusTone {
   const normalized = label.trim().toLowerCase();
-  if (['accepted', 'assigned', 'completed', 'delivered', 'paid'].some((v) => normalized.includes(v))) {
+  if (
+    ['accepted', 'assigned', 'completed', 'delivered', 'paid'].some((v) =>
+      normalized.includes(v),
+    )
+  ) {
     return 'success';
   }
-  if (['pending', 'waiting', 'processing', 'requested', 'expired'].some((v) => normalized.includes(v))) {
+  if (
+    ['pending', 'waiting', 'processing', 'requested', 'expired'].some((v) =>
+      normalized.includes(v),
+    )
+  ) {
     return 'warning';
   }
-  if (['cancelled', 'canceled', 'failed', 'rejected'].some((v) => normalized.includes(v))) {
+  if (
+    ['cancelled', 'canceled', 'failed', 'rejected'].some((v) => normalized.includes(v))
+  ) {
     return 'danger';
   }
   return 'neutral';
@@ -69,12 +79,17 @@ function createStyles() {
 export function StatusChip({ label, tone }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(), []);
+  const text = label.trim() || 'Unknown';
+  if (text.replace(/[\s_]+/g, ' ').toUpperCase() === 'TEG POSTED') return null;
+
   const resolvedTone = tone ?? toneForStatus(label);
   const p = palette(colors, resolvedTone);
-  const text = label.trim() || 'Unknown';
 
   return (
-    <View style={[styles.chip, { backgroundColor: p.bg }]} accessibilityLabel={`Status: ${text}`}>
+    <View
+      style={[styles.chip, { backgroundColor: p.bg }]}
+      accessibilityLabel={`Status: ${text}`}
+    >
       <View style={[styles.dot, { backgroundColor: p.dot }]} />
       <Text numberOfLines={1} style={[styles.label, { color: p.fg }]}>
         {text}

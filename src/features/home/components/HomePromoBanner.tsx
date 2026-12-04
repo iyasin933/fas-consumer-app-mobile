@@ -135,15 +135,16 @@ export function HomePromoBanner() {
             <Text style={styles.ctaText}>{cta}</Text>
           </Pressable>
         </View>
-        <View style={styles.art} accessibilityLabel="Delivery illustration" pointerEvents="none">
+        <View
+          style={styles.art}
+          accessibilityLabel="Delivery illustration"
+          pointerEvents="none"
+        >
           <Animated.View
             style={[
               styles.artBurst,
               {
-                transform: [
-                  { translateY: personTranslateY },
-                  { scale: personScale },
-                ],
+                transform: [{ translateY: personTranslateY }, { scale: personScale }],
               },
             ]}
           >

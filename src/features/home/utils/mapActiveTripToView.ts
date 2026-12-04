@@ -149,7 +149,10 @@ export function mapActiveTripToView(o: ActiveTripRaw, index: number): ActiveTrip
   const selectedQuote = pickNested(o, ['selectedQuote']);
   const quoteOwnerLabel =
     selectedQuote && typeof selectedQuote === 'object'
-      ? pickStr(selectedQuote as ActiveTripRaw, ['quote_owner_company_name', 'quoteOwnerCompanyName'])
+      ? pickStr(selectedQuote as ActiveTripRaw, [
+          'quote_owner_company_name',
+          'quoteOwnerCompanyName',
+        ])
       : '';
 
   const first = pickStr(user, ['firstName']);
@@ -173,7 +176,12 @@ export function mapActiveTripToView(o: ActiveTripRaw, index: number): ActiveTrip
       'from',
       'startAddress',
     ]) ||
-    pickStr(load as ActiveTripRaw, ['pickupAddress', 'pickup', 'origin', 'fromAddress']) ||
+    pickStr(load as ActiveTripRaw, [
+      'pickupAddress',
+      'pickup',
+      'origin',
+      'fromAddress',
+    ]) ||
     pickStr(pickNested(load, ['pickup']), ['address', 'formatted', 'street']) ||
     pickStr(pickNested(o, ['pickUpAddress']), ['address']) ||
     '—';
@@ -191,13 +199,24 @@ export function mapActiveTripToView(o: ActiveTripRaw, index: number): ActiveTrip
       'to',
       'endAddress',
     ]) ||
-    pickStr(load as ActiveTripRaw, ['dropoffAddress', 'dropoff', 'destination', 'toAddress']) ||
+    pickStr(load as ActiveTripRaw, [
+      'dropoffAddress',
+      'dropoff',
+      'destination',
+      'toAddress',
+    ]) ||
     pickStr(pickNested(load, ['dropoff']), ['address', 'formatted', 'street']) ||
     pickStr(pickNested(o, ['dropOffAddress']), ['address']) ||
     '—';
 
   const status =
-    firstPickStr(roots, ['status', 'tripStatus', 'bookingStatus', 'rideStatus', 'loadStatus']) ||
+    firstPickStr(roots, [
+      'status',
+      'tripStatus',
+      'bookingStatus',
+      'rideStatus',
+      'loadStatus',
+    ]) ||
     pickStr(load as ActiveTripRaw, ['status']) ||
     'Arriving Soon';
 
@@ -226,10 +245,18 @@ export function mapActiveTripToView(o: ActiveTripRaw, index: number): ActiveTrip
     'ASAP';
 
   const vehicleNested =
-    pickNested(o, ['vehicle']) ?? pickNested(load, ['vehicle']) ?? pickNested(o, ['selectedVehicle']);
+    pickNested(o, ['vehicle']) ??
+    pickNested(load, ['vehicle']) ??
+    pickNested(o, ['selectedVehicle']);
   const vehicleFromNested =
     vehicleNested && typeof vehicleNested === 'object'
-      ? pickStr(vehicleNested as ActiveTripRaw, ['name', 'type', 'label', 'title', 'vehicleName'])
+      ? pickStr(vehicleNested as ActiveTripRaw, [
+          'name',
+          'type',
+          'label',
+          'title',
+          'vehicleName',
+        ])
       : '';
 
   const vehicle =
@@ -251,7 +278,12 @@ export function mapActiveTripToView(o: ActiveTripRaw, index: number): ActiveTrip
       'riderVehicle',
       'rideVehicle',
     ]) ||
-    pickStr(load as ActiveTripRaw, ['vehicleName', 'vehicleType', 'vanType', 'vehicle']) ||
+    pickStr(load as ActiveTripRaw, [
+      'vehicleName',
+      'vehicleType',
+      'vanType',
+      'vehicle',
+    ]) ||
     (selectedQuote && typeof selectedQuote === 'object'
       ? pickStr(selectedQuote as ActiveTripRaw, [
           'vehicleName',
@@ -266,8 +298,7 @@ export function mapActiveTripToView(o: ActiveTripRaw, index: number): ActiveTrip
     loadId: loadIdOf(o),
     publicLoadId: publicLoadIdOf(o),
     bookingId: bookingIdOf(o),
-    podSubmitted:
-      typeof o.podSubmitted === 'boolean' ? o.podSubmitted : undefined,
+    podSubmitted: typeof o.podSubmitted === 'boolean' ? o.podSubmitted : undefined,
     passengerLabel: passenger,
     statusLabel: status,
     vehicleName: vehicle,

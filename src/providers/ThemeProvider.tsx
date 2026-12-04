@@ -27,7 +27,10 @@ export type AppTheme = {
 
 const ThemeContext = createContext<AppTheme | null>(null);
 
-function resolveScheme(pref: AppearancePreference, systemLightDark: 'light' | 'dark' | null): 'light' | 'dark' {
+function resolveScheme(
+  pref: AppearancePreference,
+  systemLightDark: 'light' | 'dark' | null,
+): 'light' | 'dark' {
   if (pref === 'light') return 'light';
   if (pref === 'dark') return 'dark';
   return systemLightDark ?? 'light';

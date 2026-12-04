@@ -43,6 +43,7 @@ local Metro bundler.
 This build is for development only. It is not the best choice for sharing with
 testers because it still expects Metro to be running.
 146594
+
 ### Android standalone APK for team testing
 
 Use this when you want to share a working APK with your team that launches on
@@ -55,17 +56,14 @@ npx eas-cli@latest build -p android --profile preview
 This is the correct APK for internal testing and direct installation on team
 devices.
 
-## Production 
+## Production
+
 npx eas-cli@latest login
 npx eas-cli@latest build -p ios --profile production
 npx eas-cli@latest submit -p ios --profile production --latest
 
-
 For App Store/TestFlight submit after build:
 npx eas-cli@latest submit -p ios --profile production
-
-
-
 
 ### iOS Simulator
 

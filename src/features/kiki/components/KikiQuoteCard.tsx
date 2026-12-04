@@ -94,10 +94,7 @@ function kikiQuoteToCardModel(quote: KikiQuote): DropyouQuoteCardModel {
     dealDeltaAmountMajor: null,
     dealDeltaDirection: null,
     quoteOwnerId:
-      str(q.quoteOwnerId) ||
-      str(q.quote_owner_id) ||
-      str(quoteOwner?.id) ||
-      null,
+      str(q.quoteOwnerId) || str(q.quote_owner_id) || str(quoteOwner?.id) || null,
     quoteOwnerPhone:
       str(q.quoteOwnerPhone) ||
       str(q.quote_owner_phone) ||
@@ -177,9 +174,7 @@ export function KikiQuoteCard({
         });
       }
       await acceptDropyouQuote(bookingId, quoteId);
-      useKikiChatStore
-        .getState()
-        .setAcceptedQuoteId(conversationKey, quoteId);
+      useKikiChatStore.getState().setAcceptedQuoteId(conversationKey, quoteId);
       if (onAccept) onAccept();
       navigation.navigate('DeliveryPayment', {
         backTitle: 'Kiki',

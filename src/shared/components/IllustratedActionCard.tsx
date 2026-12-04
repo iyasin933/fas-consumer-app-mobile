@@ -283,7 +283,15 @@ export function IllustratedActionCard({
         hideGlow,
         imageBubbleBackgroundColor,
       ),
-    [accent, colors, hideGlow, imageBubbleBackgroundColor, selected, transparentArt, width],
+    [
+      accent,
+      colors,
+      hideGlow,
+      imageBubbleBackgroundColor,
+      selected,
+      transparentArt,
+      width,
+    ],
   );
 
   const handleCopyCode = useCallback(() => {
@@ -316,9 +324,7 @@ export function IllustratedActionCard({
             onPress={handleCopyCode}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel={
-              codeCopied ? `Copied code ${code}` : `Copy code ${code}`
-            }
+            accessibilityLabel={codeCopied ? `Copied code ${code}` : `Copy code ${code}`}
           >
             <Text style={styles.codeText}>CODE: {code}</Text>
             <Ionicons

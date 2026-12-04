@@ -13,17 +13,23 @@ function commonHeaderOptions(colors: ThemeColors) {
     headerShadowVisible: true,
     headerStyle: { backgroundColor: colors.surface },
     headerTitleStyle: { ...HEADER_TITLE_STYLE, color: colors.textPrimary },
-    headerTitleAlign: (Platform.OS === 'android' ? 'left' : 'center') as 'left' | 'center',
+    headerTitleAlign: (Platform.OS === 'android' ? 'left' : 'center') as
+      | 'left'
+      | 'center',
     headerTintColor: colors.textPrimary,
     contentStyle: { backgroundColor: colors.background },
     sceneStyle: { backgroundColor: colors.background },
   };
 }
 
-export function createDefaultStackHeaderOptions(colors: ThemeColors): NativeStackNavigationOptions {
+export function createDefaultStackHeaderOptions(
+  colors: ThemeColors,
+): NativeStackNavigationOptions {
   return commonHeaderOptions(colors);
 }
 
-export function createDefaultTabHeaderOptions(colors: ThemeColors): BottomTabNavigationOptions {
+export function createDefaultTabHeaderOptions(
+  colors: ThemeColors,
+): BottomTabNavigationOptions {
   return commonHeaderOptions(colors);
 }

@@ -1,9 +1,14 @@
 import { useCallback } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '@/types/navigation.types';
 
-/** Wire in help / chat SDK when product is ready. */
+/** Opens the customer feedback form. */
 export function useHomeSupportFab() {
-  const onPress = useCallback(() => {
-    // noop — replace with navigation or chat modal
-  }, []);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const onPress = useCallback(
+    () => navigation.navigate('CustomerFeedback'),
+    [navigation],
+  );
   return { onPress };
 }

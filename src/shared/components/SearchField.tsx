@@ -86,11 +86,7 @@ export const SearchField = memo(function SearchField({
           accessibilityRole="button"
           accessibilityLabel="Clear search"
         >
-          <Ionicons
-            name="close-circle"
-            size={narrow ? 18 : 20}
-            color={colors.muted}
-          />
+          <Ionicons name="close-circle" size={narrow ? 18 : 20} color={colors.muted} />
         </Pressable>
       ) : null}
     </View>

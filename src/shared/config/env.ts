@@ -17,8 +17,7 @@ export const env = {
    * Keep this as the full route so it cannot accidentally inherit `/api/v1`.
    */
   kikiChatUrl: trimTrailingSlashes(
-    process.env.EXPO_PUBLIC_KIKI_CHAT_URL ??
-      'https://m.dropyou.co.uk/api/chat',
+    process.env.EXPO_PUBLIC_KIKI_CHAT_URL ?? 'https://m.dropyou.co.uk/api/chat',
   ),
   /** Numeric id for the CONSUMER role — required for signup (ask backend / DB). */
   consumerRoleId: process.env.EXPO_PUBLIC_CONSUMER_ROLE_ID

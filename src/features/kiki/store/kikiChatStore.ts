@@ -39,11 +39,7 @@ export interface KikiChatState {
 
   addMessage: (conversationKey: string, message: KikiMessage) => void;
   appendToLastAssistantMessage: (conversationKey: string, delta: string) => void;
-  setStatus: (
-    conversationKey: string,
-    status: ChatStatus,
-    error?: string | null,
-  ) => void;
+  setStatus: (conversationKey: string, status: ChatStatus, error?: string | null) => void;
   setMessages: (
     conversationKey: string,
     messages: KikiMessage[],
@@ -60,15 +56,9 @@ export interface KikiChatState {
   upsertQuote: (conversationKey: string, quote: KikiQuote) => void;
   setQuotesLoading: (conversationKey: string, loading: boolean) => void;
   stopFindingQuotes: (conversationKey: string) => void;
-  setAcceptedQuoteId: (
-    conversationKey: string,
-    quoteId: string | number | null,
-  ) => void;
+  setAcceptedQuoteId: (conversationKey: string, quoteId: string | number | null) => void;
   clearQuotes: (conversationKey: string) => void;
-  setVehiclePrices: (
-    conversationKey: string,
-    prices: Record<string, string>,
-  ) => void;
+  setVehiclePrices: (conversationKey: string, prices: Record<string, string>) => void;
 
   setPendingGuestMessage: (message: string | null) => void;
   reset: () => void;
@@ -101,12 +91,9 @@ function createLocalConversationKey(): string {
 function updateConversation(
   state: KikiChatState,
   conversationKey: string,
-  updater: (
-    conversation: KikiConversationState,
-  ) => Partial<KikiConversationState>,
+  updater: (conversation: KikiConversationState) => Partial<KikiConversationState>,
 ): Pick<KikiChatState, 'conversations'> {
-  const current =
-    state.conversations[conversationKey] ?? createEmptyKikiConversation();
+  const current = state.conversations[conversationKey] ?? createEmptyKikiConversation();
   return {
     conversations: {
       ...state.conversations,
@@ -160,8 +147,7 @@ export const useKikiChatStore = create<KikiChatState>((set) => ({
     set((state) => ({
       conversations: {
         ...state.conversations,
-        [sessionId]:
-          state.conversations[sessionId] ?? createEmptyKikiConversation(),
+        [sessionId]: state.conversations[sessionId] ?? createEmptyKikiConversation(),
       },
       activeConversationKey: sessionId,
       currentSessionId: sessionId,
@@ -171,8 +157,7 @@ export const useKikiChatStore = create<KikiChatState>((set) => ({
 
   migrateConversation: (fromKey, sessionId) =>
     set((state) => {
-      const source =
-        state.conversations[fromKey] ?? createEmptyKikiConversation();
+      const source = state.conversations[fromKey] ?? createEmptyKikiConversation();
       const target = state.conversations[sessionId];
       const conversations = { ...state.conversations };
       delete conversations[fromKey];
@@ -180,8 +165,7 @@ export const useKikiChatStore = create<KikiChatState>((set) => ({
         ? {
             ...target,
             ...source,
-            messages:
-              source.messages.length > 0 ? source.messages : target.messages,
+            messages: source.messages.length > 0 ? source.messages : target.messages,
           }
         : source;
       return {
@@ -191,9 +175,7 @@ export const useKikiChatStore = create<KikiChatState>((set) => ({
             ? sessionId
             : state.activeConversationKey,
         currentSessionId:
-          state.activeConversationKey === fromKey
-            ? sessionId
-            : state.currentSessionId,
+          state.activeConversationKey === fromKey ? sessionId : state.currentSessionId,
       };
     }),
 
@@ -233,9 +215,7 @@ export const useKikiChatStore = create<KikiChatState>((set) => ({
     ),
 
   setStatus: (conversationKey, status, error = null) =>
-    set((state) =>
-      updateConversation(state, conversationKey, () => ({ status, error })),
-    ),
+    set((state) => updateConversation(state, conversationKey, () => ({ status, error }))),
 
   setMessages: (conversationKey, messages, pagination = null) =>
     set((state) =>
@@ -253,9 +233,7 @@ export const useKikiChatStore = create<KikiChatState>((set) => ({
     ),
 
   setDraft: (conversationKey, draft) =>
-    set((state) =>
-      updateConversation(state, conversationKey, () => ({ draft })),
-    ),
+    set((state) => updateConversation(state, conversationKey, () => ({ draft }))),
 
   startFindingQuotes: (conversationKey, currentLoadId) =>
     set((state) =>
@@ -271,13 +249,9 @@ export const useKikiChatStore = create<KikiChatState>((set) => ({
     set((state) =>
       updateConversation(state, conversationKey, (conversation) => ({
         currentLoadId:
-          identity.loadId === undefined
-            ? conversation.currentLoadId
-            : identity.loadId,
+          identity.loadId === undefined ? conversation.currentLoadId : identity.loadId,
         bookingId:
-          identity.bookingId === undefined
-            ? conversation.bookingId
-            : identity.bookingId,
+          identity.bookingId === undefined ? conversation.bookingId : identity.bookingId,
       })),
     ),
 
@@ -296,9 +270,7 @@ export const useKikiChatStore = create<KikiChatState>((set) => ({
     ),
 
   setQuotesLoading: (conversationKey, quotesLoading) =>
-    set((state) =>
-      updateConversation(state, conversationKey, () => ({ quotesLoading })),
-    ),
+    set((state) => updateConversation(state, conversationKey, () => ({ quotesLoading }))),
 
   stopFindingQuotes: (conversationKey) =>
     set((state) =>
@@ -325,12 +297,9 @@ export const useKikiChatStore = create<KikiChatState>((set) => ({
     ),
 
   setVehiclePrices: (conversationKey, vehiclePrices) =>
-    set((state) =>
-      updateConversation(state, conversationKey, () => ({ vehiclePrices })),
-    ),
+    set((state) => updateConversation(state, conversationKey, () => ({ vehiclePrices }))),
 
-  setPendingGuestMessage: (pendingGuestMessage) =>
-    set({ pendingGuestMessage }),
+  setPendingGuestMessage: (pendingGuestMessage) => set({ pendingGuestMessage }),
 
   reset: () => set({ ...INITIAL_STATE }),
 }));

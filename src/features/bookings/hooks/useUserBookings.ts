@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { fetchUserBookings } from '@/api/modules/dropyou.api';
 import { mapActiveTripToView } from '@/features/home/utils/mapActiveTripToView';
@@ -39,7 +40,10 @@ export function useUserBookings(): {
   const userId = idQuery.data ?? null;
 
   const bookingsQuery = useQuery({
-    queryKey: userId != null ? queryKeys.dropyou.userBookings(userId) : ['dropyou', 'user-bookings', 'pending'],
+    queryKey:
+      userId != null
+        ? queryKeys.dropyou.userBookings(userId)
+        : ['dropyou', 'user-bookings', 'pending'],
     queryFn: () => fetchUserBookings(userId!),
     enabled: authed && userId != null,
     staleTime: 30_000,
@@ -50,19 +54,25 @@ export function useUserBookings(): {
   const profileLoading = idQuery.isPending;
   const missingUserId = idQuery.isSuccess && userId === null;
 
-  const refetchAll = () => {
-    void idQuery.refetch();
-    void bookingsQuery.refetch();
-  };
+  const refetchUserId = idQuery.refetch;
+  const refetchBookings = bookingsQuery.refetch;
+  const refetch = useCallback(() => {
+    if (!authed) return;
+    if (userId === null) {
+      void refetchUserId({ cancelRefetch: false });
+      return;
+    }
+    void refetchBookings({ cancelRefetch: false });
+  }, [authed, refetchBookings, refetchUserId, userId]);
 
   return {
     bookings,
     isLoading: profileLoading || (userId != null && bookingsQuery.isPending),
     isRefetching: bookingsQuery.isFetching && !bookingsQuery.isPending,
-    isError: idQuery.isError || bookingsQuery.isError,
+    isError: idQuery.isLoadingError || bookingsQuery.isLoadingError,
     profileLoading,
     missingUserId,
-    refetch: refetchAll,
+    refetch,
     userId,
   };
 }

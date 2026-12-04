@@ -47,8 +47,15 @@ const initialState: BookingDetailsState = {
   quotesErrorByLoadId: {},
 };
 
-export const useBookingDetailsStore = create<BookingDetailsState & BookingDetailsActions>()(
-  persist<BookingDetailsState & BookingDetailsActions, [], [], BookingDetailsPersistedState>(
+export const useBookingDetailsStore = create<
+  BookingDetailsState & BookingDetailsActions
+>()(
+  persist<
+    BookingDetailsState & BookingDetailsActions,
+    [],
+    [],
+    BookingDetailsPersistedState
+  >(
     (set) => ({
       ...initialState,
 
@@ -81,7 +88,10 @@ export const useBookingDetailsStore = create<BookingDetailsState & BookingDetail
 
       setError: (loadId, error) =>
         set((s) => ({
-          errorByLoadId: { ...s.errorByLoadId, [loadId]: error },
+          errorByLoadId: {
+            ...s.errorByLoadId,
+            [loadId]: error.trim() || 'Failed to load booking details.',
+          },
         })),
 
       setQuotesError: (loadId, error) =>

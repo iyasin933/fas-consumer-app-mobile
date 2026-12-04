@@ -46,12 +46,25 @@ type Actions = {
   setDimensions: (patch: Partial<ContentDimensionsDraft>) => void;
   setPalletField: (
     palletId: string,
-    patch: Partial<Pick<PalletLineDraft, 'palletTypeValue' | 'content' | 'valueOfGoods' | 'weightKg'>>,
+    patch: Partial<
+      Pick<PalletLineDraft, 'palletTypeValue' | 'content' | 'valueOfGoods' | 'weightKg'>
+    >,
   ) => void;
   addPalletLine: () => { ok: boolean };
   removePalletLine: (palletId: string) => void;
   setSelectedVehicleId: (id: string | null) => void;
-  setRecipient: (patch: Partial<Pick<State, 'recipientName' | 'recipientCompany' | 'recipientDialCode' | 'recipientPhoneLocal' | 'recipientNotes'>>) => void;
+  setRecipient: (
+    patch: Partial<
+      Pick<
+        State,
+        | 'recipientName'
+        | 'recipientCompany'
+        | 'recipientDialCode'
+        | 'recipientPhoneLocal'
+        | 'recipientNotes'
+      >
+    >,
+  ) => void;
   dismissProhibitedItemsDisclaimer: () => void;
   setCreatedLoadIds: (payload: { loadId: string; bookingId: string | null }) => void;
   resetDraft: () => void;
@@ -121,8 +134,7 @@ export const useDeliveryOrderDraftStore = create<State & Actions>((set, get) => 
   removeContentImageKey: (key) =>
     set((s) => ({ contentImageKeys: s.contentImageKeys.filter((k) => k !== key) })),
 
-  setDimensions: (patch) =>
-    set((s) => ({ dimensions: { ...s.dimensions, ...patch } })),
+  setDimensions: (patch) => set((s) => ({ dimensions: { ...s.dimensions, ...patch } })),
 
   setPalletField: (palletId, patch) =>
     set((s) => ({
@@ -146,7 +158,8 @@ export const useDeliveryOrderDraftStore = create<State & Actions>((set, get) => 
 
   setRecipient: (patch) => set((s) => ({ ...s, ...patch })),
 
-  dismissProhibitedItemsDisclaimer: () => set({ prohibitedItemsDisclaimerDismissed: true }),
+  dismissProhibitedItemsDisclaimer: () =>
+    set({ prohibitedItemsDisclaimerDismissed: true }),
 
   setCreatedLoadIds: ({ loadId, bookingId }) =>
     set({ createdLoadId: loadId, createdBookingId: bookingId }),

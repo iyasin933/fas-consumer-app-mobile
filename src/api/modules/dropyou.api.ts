@@ -271,8 +271,7 @@ export function extractLoadIdFromRepostResponse(data: unknown): string | null {
   //   Docs shape:               { success, bookingId, tegLoadId }
   //   Nested data:              { data: { tegLoadId } }
   //   Reposted loads also carry a fresh publicLoadId; fall back to bookingId.
-  const result =
-    (body.result as Record<string, unknown> | undefined);
+  const result = body.result as Record<string, unknown> | undefined;
 
   const candidates = [
     result?.tegLoadId as string | number | undefined,
@@ -381,10 +380,20 @@ function base64ToUint8Array(base64: string): Uint8Array {
 
 function mimeFromBytes(bytes: Uint8Array): string {
   if (bytes.length >= 4) {
-    if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+    if (
+      bytes[0] === 0x25 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x44 &&
+      bytes[3] === 0x46
+    ) {
       return 'application/pdf';
     }
-    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    if (
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47
+    ) {
       return 'image/png';
     }
     if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
@@ -456,11 +465,12 @@ export async function downloadPodDocument(
   const docId = String(documentId).trim();
   if (!id || !docId) throw new Error('Missing load or document id');
 
-  const res = await api.get<unknown>(
-    `/dropyou/load/${id}/pod/document/${docId}`,
-    { responseType: 'arraybuffer' },
-  );
-  const contentType = String(res.headers?.['content-type'] ?? '').split(';')[0].trim();
+  const res = await api.get<unknown>(`/dropyou/load/${id}/pod/document/${docId}`, {
+    responseType: 'arraybuffer',
+  });
+  const contentType = String(res.headers?.['content-type'] ?? '')
+    .split(';')[0]
+    .trim();
   const { bytes, contentType: finalContentType } = bytesFromResponse(
     res.data,
     contentType,

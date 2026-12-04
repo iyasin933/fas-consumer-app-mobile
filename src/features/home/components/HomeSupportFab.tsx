@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import { useHomeSupportFab } from '@/features/home/hooks/useHomeSupportFab';
 import { useTheme } from '@/hooks/useTheme';
@@ -8,36 +9,43 @@ import { spacing } from '@/shared/theme/spacing';
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    wrap: { position: 'absolute', right: spacing.md, bottom: 96 },
-    ring: {
-      width: 52,
-      height: 52,
+    wrap: {
+      position: 'absolute',
+      right: spacing.md,
+      bottom: 96,
+      minHeight: 52,
       borderRadius: 26,
-      borderWidth: 2,
-      borderColor: colors.primary,
+      paddingHorizontal: spacing.md,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: colors.surface,
-    },
-    dot: {
-      width: 20,
-      height: 20,
-      borderRadius: 10,
+      flexDirection: 'row',
+      gap: spacing.xs,
       backgroundColor: colors.primary,
+      elevation: 4,
     },
+    label: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
   });
 }
 
-/** Placeholder support/chat control (icon asset TBD). */
-export function HomeSupportFab() {
-  const { onPress } = useHomeSupportFab();
+/** Customer-facing feedback shortcut. */
+export function HomeSupportFab({
+  onPress: onPressOverride,
+}: { onPress?: () => void } = {}) {
+  const { onPress: navigateToFeedback } = useHomeSupportFab();
+  const onPress = onPressOverride ?? navigateToFeedback;
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   return (
-    <Pressable style={styles.wrap} accessibilityLabel="Support" onPress={onPress}>
-      <View style={styles.ring}>
-        <View style={styles.dot} />
+    <Pressable
+      style={styles.wrap}
+      accessibilityRole="button"
+      accessibilityLabel="Help us improve"
+      onPress={onPress}
+    >
+      <View>
+        <Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.onPrimary} />
       </View>
+      <Text style={styles.label}>Help us improve</Text>
     </Pressable>
   );
 }

@@ -22,7 +22,13 @@ type Props = {
   acceptLabel?: string;
 };
 
-export function DropyouQuoteCard({ quote, onAccept, busy, acceptDisabled, acceptLabel }: Props) {
+export function DropyouQuoteCard({
+  quote,
+  onAccept,
+  busy,
+  acceptDisabled,
+  acceptLabel,
+}: Props) {
   const { colors, isDark } = useTheme();
   const initials = useMemo(() => companyInitials(quote.companyName), [quote.companyName]);
   const maskedCompanyName = useMemo(() => {

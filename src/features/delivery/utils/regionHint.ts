@@ -8,7 +8,10 @@ export function extractRegionHint(address: string): string {
   if (!trimmed) return 'UK';
   const m = trimmed.match(UK_POSTCODE);
   if (m) return m[1].replace(/\s+/g, ' ').trim().toUpperCase();
-  const parts = trimmed.split(',').map((s) => s.trim()).filter(Boolean);
+  const parts = trimmed
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const tail = parts[parts.length - 1];
   return (tail ?? trimmed).slice(0, 48);
 }

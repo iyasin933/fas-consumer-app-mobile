@@ -129,11 +129,18 @@ function ensureDropoffAfterPickup(
   const driveMs = Math.max(60, routeDurationSec ?? 30 * 60) * 1000;
   const arrivalAt = new Date(pickupAt.getTime() + driveMs);
   let candidate = validDate(dropoffAt) ? dropoffAt : arrivalAt;
-  const chronological = candidate.getTime() >= arrivalAt.getTime() ? candidate : arrivalAt;
-  return scheduled ? ensureDropoffClockAfterPickup(chronological, pickupAt) : chronological;
+  const chronological =
+    candidate.getTime() >= arrivalAt.getTime() ? candidate : arrivalAt;
+  return scheduled
+    ? ensureDropoffClockAfterPickup(chronological, pickupAt)
+    : chronological;
 }
 
-function devLogSchedule(source: 'scheduled' | 'same_day', pickupAt: Date, dropoffAt: Date): void {
+function devLogSchedule(
+  source: 'scheduled' | 'same_day',
+  pickupAt: Date,
+  dropoffAt: Date,
+): void {
   if (!__DEV__) return;
   console.log('[buildDropyouLoadPayload] resolved schedule', {
     source,
@@ -258,7 +265,9 @@ export type BuildDropyouLoadPayloadInput = {
  * Maps app draft + map form state into the DropYou load payload expected by
  * `POST /dropyou/load` (matches working Postman / TEG consumer shape).
  */
-export function buildDropyouLoadPayload(input: BuildDropyouLoadPayloadInput): DropyouLoadPayload {
+export function buildDropyouLoadPayload(
+  input: BuildDropyouLoadPayloadInput,
+): DropyouLoadPayload {
   const pickupRow = input.rows.find((r) => r.kind === 'pickup');
   const dropoffRow = input.rows.find((r) => r.kind === 'dropoff');
 

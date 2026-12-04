@@ -31,18 +31,14 @@ function extractPaginationMeta(source: unknown): PaginationMeta {
     page: (typeof m.page === 'number' ? m.page : null) ?? fallback.page,
     take: (typeof m.take === 'number' ? m.take : null) ?? fallback.take,
     itemCount:
-      (typeof m.itemCount === 'number' ? m.itemCount : null) ??
-      fallback.itemCount,
+      (typeof m.itemCount === 'number' ? m.itemCount : null) ?? fallback.itemCount,
     pageCount:
-      (typeof m.pageCount === 'number' ? m.pageCount : null) ??
-      fallback.pageCount,
+      (typeof m.pageCount === 'number' ? m.pageCount : null) ?? fallback.pageCount,
     hasPreviousPage:
-      (typeof m.hasPreviousPage === 'boolean'
-        ? m.hasPreviousPage
-        : null) ?? fallback.hasPreviousPage,
+      (typeof m.hasPreviousPage === 'boolean' ? m.hasPreviousPage : null) ??
+      fallback.hasPreviousPage,
     hasNextPage:
-      (typeof m.hasNextPage === 'boolean' ? m.hasNextPage : null) ??
-      fallback.hasNextPage,
+      (typeof m.hasNextPage === 'boolean' ? m.hasNextPage : null) ?? fallback.hasNextPage,
   };
 }
 
@@ -135,10 +131,9 @@ export async function fetchSession(
   id: string,
   signal?: AbortSignal,
 ): Promise<ApiResponse<KikiSession & { messages?: KikiMessage[] }>> {
-  const res = await api.get<BackendApiResponse<KikiSession & { messages?: KikiMessage[] }>>(
-    `${AI_CHAT_BASE}/sessions/${id}`,
-    { signal },
-  );
+  const res = await api.get<
+    BackendApiResponse<KikiSession & { messages?: KikiMessage[] }>
+  >(`${AI_CHAT_BASE}/sessions/${id}`, { signal });
   return { data: unwrapResult(res.data), message: '' };
 }
 
@@ -155,9 +150,7 @@ export async function updateSession(
 }
 
 /** DELETE /ai-chat/sessions/:id */
-export async function deleteSessionApi(
-  id: string,
-): Promise<void> {
+export async function deleteSessionApi(id: string): Promise<void> {
   await api.delete(`${AI_CHAT_BASE}/sessions/${id}`);
 }
 
@@ -178,10 +171,10 @@ export async function fetchMessages(
   params?: MessagesQueryParams,
   signal?: AbortSignal,
 ): Promise<PaginatedResponse<KikiMessage>> {
-  const res = await api.get<unknown>(
-    `${AI_CHAT_BASE}/messages/session/${sessionId}`,
-    { params, signal },
-  );
+  const res = await api.get<unknown>(`${AI_CHAT_BASE}/messages/session/${sessionId}`, {
+    params,
+    signal,
+  });
   const { items, meta } = unwrapPaginatedResult<KikiMessage>(res.data, {
     page: params?.page,
     limit: params?.limit,

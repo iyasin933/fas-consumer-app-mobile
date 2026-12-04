@@ -45,7 +45,11 @@ export function AddressField({
   const filled = !!value?.address;
   const filledIconName = markerKind === 'dropoff' ? 'flag' : 'location-sharp';
   const filledIconColor =
-    markerKind === 'dropoff' ? c.dropoffRed : markerKind === 'stop' ? c.stopBrown : c.brandGreen;
+    markerKind === 'dropoff'
+      ? c.dropoffRed
+      : markerKind === 'stop'
+        ? c.stopBrown
+        : c.brandGreen;
 
   const styles = useMemo(
     () =>
@@ -138,5 +142,3 @@ export function AddressField({
     </Pressable>
   );
 }
-
-

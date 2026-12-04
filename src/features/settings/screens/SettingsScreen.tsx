@@ -2,12 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useMutation } from '@tanstack/react-query';
 import { requireOptionalNativeModule } from 'expo-modules-core';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
   Keyboard,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -50,21 +51,16 @@ type ProfileForm = {
   streetAddress: string;
   city: string;
   postalCode: string;
-  avatar: string;
 };
 
 type ProfileMode = 'account' | 'preferences';
-type SelectedProfileImage = {
-  uri: string;
-  contentType: string;
-  fileSize?: number | null;
-};
 
 type ImagePickerModule = typeof import('expo-image-picker');
 
 function getImagePicker(): ImagePickerModule | null {
-  const nativeImagePicker = requireOptionalNativeModule('ExponentImagePicker');
-  if (!nativeImagePicker) return null;
+  if (Platform.OS !== 'web' && !requireOptionalNativeModule('ExponentImagePicker')) {
+    return null;
+  }
 
   try {
     // Native module is only available after rebuilding the Expo dev client.
@@ -72,12 +68,6 @@ function getImagePicker(): ImagePickerModule | null {
     return require('expo-image-picker') as ImagePickerModule;
   } catch {
     return null;
-  }
-}
-
-function logProfileImage(message: string, details?: Record<string, unknown>) {
-  if (typeof __DEV__ !== 'undefined' && __DEV__) {
-    console.log(`[profile-image] ${message}`, details ?? '');
   }
 }
 
@@ -130,7 +120,6 @@ function profileFormFromUser(user: unknown): ProfileForm {
     phone: readProfileField(user, 'phone'),
     address,
     ...parsedAddress,
-    avatar: readProfileField(user, 'avatar'),
   };
 }
 
@@ -147,7 +136,8 @@ function initials(firstName: string, lastName: string, email: string): string {
   return email.trim().slice(0, 2).toUpperCase() || 'DU';
 }
 
-function createStyles(colors: ThemeColors) {
+function createStyles(colors: ThemeColors, narrow: boolean) {
+  const avatarSize = narrow ? 72 : 82;
   return StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.background },
     scroll: { flex: 1 },
@@ -200,15 +190,15 @@ function createStyles(colors: ThemeColors) {
     },
     avatarWrap: {
       alignSelf: 'center',
-      width: 92,
-      height: 92,
+      width: avatarSize + 10,
+      height: avatarSize + 10,
       alignItems: 'center',
       justifyContent: 'center',
     },
     avatar: {
-      width: 82,
-      height: 82,
-      borderRadius: 41,
+      width: avatarSize,
+      height: avatarSize,
+      borderRadius: avatarSize / 2,
       backgroundColor: colors.background,
       borderWidth: 4,
       borderColor: colors.surface,
@@ -226,7 +216,7 @@ function createStyles(colors: ThemeColors) {
     },
     avatarText: {
       color: colors.primary,
-      fontSize: typography.fontSize.lg,
+      fontSize: narrow ? typography.fontSize.md : typography.fontSize.lg,
       fontWeight: '800',
     },
     cameraBadge: {
@@ -569,18 +559,22 @@ function createStyles(colors: ThemeColors) {
 export function SettingsScreen() {
   const { session, signOut, user } = useAuth();
   const { colors, appearancePreference, setAppearancePreference } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
   const { width } = useWindowDimensions();
+  const narrow = width < 380;
+  const styles = useMemo(() => createStyles(colors, narrow), [colors, narrow]);
   const tabBarHeight = useBottomTabBarHeight();
   const [form, setForm] = useState<ProfileForm>(() => profileFormFromUser(user));
-  const [selectedImage, setSelectedImage] = useState<SelectedProfileImage | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [failedAvatar, setFailedAvatar] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [addressSearchActive, setAddressSearchActive] = useState(false);
   const [addressResolving, setAddressResolving] = useState(false);
   const [mode, setMode] = useState<ProfileMode>('account');
   const originalForm = useMemo(() => profileFormFromUser(user), [user]);
-  const isDirty = JSON.stringify(form) !== JSON.stringify(originalForm);
+  const originalFormKey = JSON.stringify(originalForm);
+  const syncedFormKey = useRef(originalFormKey);
+  const isDirty = JSON.stringify(form) !== originalFormKey;
   const hasValidRequiredNames = Boolean(form.firstName.trim() && form.lastName.trim());
   const showNameErrors = submitAttempted || isDirty;
   const firstNameError =
@@ -593,14 +587,16 @@ export function SettingsScreen() {
   const visibleAddressSuggestions = addressSearchActive
     ? addressSuggestions.slice(0, 4)
     : [];
-  const avatarUrl = form.avatar;
+  const avatarUrl = readProfileField(user, 'avatar');
   const isVerified =
     readProfileField(user, 'isVerified') === 'true' ||
     asRecord(user)?.isVerified === true;
 
   useEffect(() => {
-    setForm(profileFormFromUser(user));
-  }, [user]);
+    if (syncedFormKey.current === originalFormKey) return;
+    syncedFormKey.current = originalFormKey;
+    setForm(originalForm);
+  }, [originalForm, originalFormKey]);
 
   useEffect(() => {
     if (!successMessage) return;
@@ -615,20 +611,6 @@ export function SettingsScreen() {
         throw new Error('We could not find your user id. Please sign in again.');
       }
       const email = nextForm.email.trim();
-      let avatar = nextForm.avatar || null;
-      if (selectedImage) {
-        logProfileImage('uploading selected image before profile save', {
-          contentType: selectedImage.contentType,
-          fileSize: selectedImage.fileSize,
-        });
-        avatar = await authSession.uploadProfileImage(selectedImage);
-        logProfileImage('selected image uploaded', { hasAvatarUrl: Boolean(avatar) });
-      }
-
-      logProfileImage('saving profile', {
-        hasSelectedImage: Boolean(selectedImage),
-        hasAvatar: Boolean(avatar),
-      });
       await authSession.updateProfile({
         userId,
         profile: {
@@ -639,21 +621,15 @@ export function SettingsScreen() {
           address: buildProfileAddress(nextForm) || null,
           postalCode: nextForm.postalCode.trim() || null,
           zipCode: nextForm.postalCode.trim() || null,
-          avatar,
           language: readProfileField(user, 'language') || 'en',
         },
       });
     },
     onSuccess: () => {
-      logProfileImage('profile saved successfully');
-      setSelectedImage(null);
       setSubmitAttempted(false);
       setSuccessMessage('Profile updated successfully');
     },
     onError: (error) => {
-      logProfileImage('profile save failed', {
-        message: error instanceof Error ? error.message : String(error),
-      });
       Alert.alert(
         'Profile',
         error instanceof Error ? error.message : 'Could not update profile.',
@@ -774,10 +750,8 @@ export function SettingsScreen() {
   };
 
   const changeProfileImage = async () => {
-    logProfileImage('change profile photo pressed');
     const imagePicker = getImagePicker();
     if (!imagePicker) {
-      logProfileImage('image picker native module unavailable');
       Alert.alert(
         'Profile photo',
         'Photo upload needs the updated development build. Please rebuild and run the app, then try again.',
@@ -785,54 +759,40 @@ export function SettingsScreen() {
       return;
     }
 
-    const permission = await imagePicker.requestMediaLibraryPermissionsAsync();
-    logProfileImage('media library permission result', { granted: permission.granted });
-    if (!permission.granted) {
+    setUploadingPhoto(true);
+    try {
+      const result = await imagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.82,
+        preferredAssetRepresentationMode:
+          imagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+      });
+      if (result.canceled || !result.assets[0]) return;
+      const asset = result.assets[0];
+      if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
+        throw new Error('Choose a photo that is 10 MB or smaller.');
+      }
+      await authSession.uploadProfileImage({
+        uri: asset.uri,
+        contentType: asset.mimeType || 'image/jpeg',
+        fileName: asset.fileName,
+        file: asset.file,
+      });
+      setSuccessMessage('Profile photo updated');
+    } catch (error) {
       Alert.alert(
         'Profile photo',
-        'Please allow photo library access to change your profile image.',
+        error instanceof Error ? error.message : 'Could not upload your photo.',
       );
-      return;
+    } finally {
+      setUploadingPhoto(false);
     }
-
-    const result = await imagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.82,
-    });
-
-    if (result.canceled || !result.assets[0]) {
-      logProfileImage('image selection canceled');
-      return;
-    }
-    const asset = result.assets[0];
-    const contentType = asset.mimeType ?? 'image/jpeg';
-    logProfileImage('image selected', {
-      uri: asset.uri,
-      contentType,
-      fileSize: asset.fileSize,
-    });
-    if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
-      logProfileImage('image rejected because it is too large', {
-        fileSize: asset.fileSize,
-      });
-      Alert.alert('Profile photo', 'Please choose an image under 10 MB.');
-      return;
-    }
-
-    setSelectedImage({
-      uri: asset.uri,
-      contentType,
-      fileSize: asset.fileSize,
-    });
-    setForm((current) => ({ ...current, avatar: asset.uri }));
-    setSuccessMessage('');
   };
 
   const resetProfile = () => {
     setForm(originalForm);
-    setSelectedImage(null);
     setSubmitAttempted(false);
     setAddressSearchActive(false);
     setSuccessMessage('');
@@ -857,7 +817,9 @@ export function SettingsScreen() {
   if (session !== 'authed') {
     return (
       <SafeAreaView style={styles.safe} edges={['bottom']}>
-        <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: spacing.lg }}>
+        <View
+          style={{ flex: 1, justifyContent: 'center', paddingHorizontal: spacing.lg }}
+        >
           <AccountRequiredEmptyState
             title="Sign in to manage profile"
             body="Profile details, saved preferences, and account deletion are available after you sign in."
@@ -906,13 +868,18 @@ export function SettingsScreen() {
                 onPress={() => void changeProfileImage()}
                 accessibilityRole="button"
                 accessibilityLabel="Change profile photo"
+                accessibilityState={{ busy: uploadingPhoto }}
+                disabled={uploadingPhoto || profileMutation.isPending}
                 testID="profile-photo-change-button"
               >
-                {avatarUrl ? (
+                {uploadingPhoto ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : avatarUrl && avatarUrl !== failedAvatar ? (
                   <Image
                     source={{ uri: avatarUrl }}
                     style={styles.avatarImage}
                     resizeMode="cover"
+                    onError={() => setFailedAvatar(avatarUrl)}
                   />
                 ) : (
                   <Text style={styles.avatarText}>
@@ -1148,7 +1115,7 @@ export function SettingsScreen() {
                 <Button
                   title="Save Changes"
                   onPress={submitProfile}
-                  disabled={!isDirty || !hasValidRequiredNames}
+                  disabled={!isDirty || !hasValidRequiredNames || uploadingPhoto}
                   loading={profileMutation.isPending}
                   style={styles.saveButton}
                   testID="profile-save-button"

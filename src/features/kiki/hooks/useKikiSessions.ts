@@ -8,20 +8,13 @@ import {
   fetchSessions,
   updateSession,
 } from '@/features/kiki/api/kikiSessionsApi';
-import type {
-  CreateSessionPayload,
-  UpdateSessionPayload,
-} from '@/features/kiki/types';
+import type { CreateSessionPayload, UpdateSessionPayload } from '@/features/kiki/types';
 import { useAuthStore } from '@/store/authStore';
 
 export const KIKI_SESSIONS_KEY = ['kiki', 'sessions'] as const;
-export const kikiSessionKey = (id: string) =>
-  ['kiki', 'session', id] as const;
-export const kikiMessagesKey = (
-  sessionId: string,
-  page = 1,
-  limit = 50,
-) => ['kiki', 'conversation', sessionId, 'messages', { page, limit }] as const;
+export const kikiSessionKey = (id: string) => ['kiki', 'session', id] as const;
+export const kikiMessagesKey = (sessionId: string, page = 1, limit = 50) =>
+  ['kiki', 'conversation', sessionId, 'messages', { page, limit }] as const;
 
 /** List all non‑archived chat sessions. */
 export function useKikiSessions(page = 1, limit = 50) {
@@ -43,15 +36,10 @@ export function useKikiSession(id: string | null) {
 }
 
 /** Fetch messages for a session. */
-export function useKikiMessages(
-  sessionId: string | null,
-  page = 1,
-  limit = 50,
-) {
+export function useKikiMessages(sessionId: string | null, page = 1, limit = 50) {
   return useQuery({
     queryKey: kikiMessagesKey(sessionId!, page, limit),
-    queryFn: ({ signal }) =>
-      fetchMessages(sessionId!, { page, limit }, signal),
+    queryFn: ({ signal }) => fetchMessages(sessionId!, { page, limit }, signal),
     enabled: !!sessionId,
     retry: 2,
     placeholderData: undefined,
@@ -80,13 +68,8 @@ export function useUpdateKikiSession() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      id,
-      payload,
-    }: {
-      id: string;
-      payload: UpdateSessionPayload;
-    }) => updateSession(id, payload),
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateSessionPayload }) =>
+      updateSession(id, payload),
     onSuccess: (_data, { id }) => {
       void queryClient.invalidateQueries({ queryKey: kikiSessionKey(id) });
       void queryClient.invalidateQueries({ queryKey: KIKI_SESSIONS_KEY });

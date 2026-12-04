@@ -23,11 +23,27 @@ export function MainTabNavigator() {
         headerShown: route.name !== 'HomeMain' && route.name !== 'Map',
       })}
     >
-      <Tab.Screen name="HomeMain" component={HomeDashboardScreen} options={{ title: 'Home' }} />
-      <Tab.Screen name="Bookings" component={BookingsScreen} options={{ title: 'Bookings' }} />
+      <Tab.Screen
+        name="HomeMain"
+        component={HomeDashboardScreen}
+        options={{ title: 'Home' }}
+      />
+      <Tab.Screen
+        name="Bookings"
+        component={BookingsScreen}
+        options={{ title: 'Bookings' }}
+      />
       <Tab.Screen name="Map" component={MapScreen} options={{ headerShown: false }} />
-      <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Notifications' }} />
-      <Tab.Screen name="Settings" component={SettingsScreen} options={{ title: 'Profile' }} />
+      <Tab.Screen
+        name="Notifications"
+        component={NotificationsScreen}
+        options={{ title: 'Notifications' }}
+      />
+      <Tab.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{ title: 'Profile' }}
+      />
     </Tab.Navigator>
   );
 }

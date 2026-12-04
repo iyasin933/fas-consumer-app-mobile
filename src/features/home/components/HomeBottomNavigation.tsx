@@ -442,9 +442,7 @@ export function HomeBottomNavigation({ state, navigation, insets }: BottomTabBar
             styles.fab,
             {
               left: fabLeft,
-              backgroundColor: isCenterActive
-                ? colors.primaryPressed
-                : colors.primary,
+              backgroundColor: isCenterActive ? colors.primaryPressed : colors.primary,
             },
           ]}
           onPress={() => handleTabPress(centerRoute.key, centerRoute.name)}
@@ -463,7 +461,10 @@ export function HomeBottomNavigation({ state, navigation, insets }: BottomTabBar
 
       {/* ── Safe-area fill; iOS draws the real home indicator itself. ── */}
       {insets.bottom > 0 && (
-        <View pointerEvents="none" style={[styles.safeAreaFill, { height: insets.bottom }]} />
+        <View
+          pointerEvents="none"
+          style={[styles.safeAreaFill, { height: insets.bottom }]}
+        />
       )}
     </Animated.View>
   );

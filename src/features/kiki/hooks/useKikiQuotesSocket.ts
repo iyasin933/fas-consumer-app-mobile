@@ -106,22 +106,18 @@ export function useKikiQuotesSocket(
             loadId,
             quoteLoadId,
           });
-          useKikiChatStore
-            .getState()
-            .upsertQuote(conversationKey, normalizedQuote);
+          useKikiChatStore.getState().upsertQuote(conversationKey, normalizedQuote);
           debugLog('KikiQuotesSocket', 'quote appended to conversation', {
             conversationKey,
             quoteId,
             quoteCount:
-              useKikiChatStore.getState().conversations[conversationKey]?.quotes
-                .length ?? 0,
+              useKikiChatStore.getState().conversations[conversationKey]?.quotes.length ??
+              0,
             eventTime: eventTimestamp,
           });
           if (!alertedQuoteIdsRef.current.has(alertKey)) {
             alertedQuoteIdsRef.current.add(alertKey);
-            Vibration.vibrate(
-              Platform.OS === 'android' ? [0, 180, 100, 180] : undefined,
-            );
+            Vibration.vibrate(Platform.OS === 'android' ? [0, 180, 100, 180] : undefined);
             debugLog('KikiQuotesSocket', 'new quote alert', {
               loadId,
               quoteId,

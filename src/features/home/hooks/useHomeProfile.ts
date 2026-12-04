@@ -27,7 +27,10 @@ function pickStringDeep(record: Record<string, unknown> | null, keys: string[]):
   return '';
 }
 
-function pickNestedString(record: Record<string, unknown> | null, paths: string[][]): string {
+function pickNestedString(
+  record: Record<string, unknown> | null,
+  paths: string[][],
+): string {
   if (!record) return '';
   for (const path of paths) {
     let current: unknown = record;
@@ -49,10 +52,31 @@ export function useHomeProfile() {
 
   const profile = useMemo(() => {
     const u = user as Record<string, unknown> | null;
-    const first = pickStringDeep(u, ['firstName', 'first_name', 'givenName', 'given_name']);
-    const last = pickStringDeep(u, ['lastName', 'last_name', 'familyName', 'family_name']);
+    const first = pickStringDeep(u, [
+      'firstName',
+      'first_name',
+      'givenName',
+      'given_name',
+    ]);
+    const last = pickStringDeep(u, [
+      'lastName',
+      'last_name',
+      'familyName',
+      'family_name',
+    ]);
     const avatarUrl =
-      pickString(u, ['avatarUrl', 'avatar_url', 'profileImage', 'profile_image', 'imageUrl', 'image_url', 'photoUrl', 'photo_url', 'picture']) ||
+      pickString(u, [
+        'avatar',
+        'avatarUrl',
+        'avatar_url',
+        'profileImage',
+        'profile_image',
+        'imageUrl',
+        'image_url',
+        'photoUrl',
+        'photo_url',
+        'picture',
+      ]) ||
       pickNestedString(u, [
         ['avatar', 'url'],
         ['profile', 'imageUrl'],

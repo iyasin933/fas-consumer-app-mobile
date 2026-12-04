@@ -1,6 +1,12 @@
 import { useMemo } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { useTheme } from '@/hooks/useTheme';
 import { spacing } from '@/shared/theme/spacing';
@@ -63,7 +69,7 @@ export function MapRecenterButton({
       ]}
       onPress={onPress}
     >
-      <Ionicons name="locate" size={22} color={colors.primary} />
+      <Ionicons name="navigate" size={narrow ? 20 : 22} color={colors.primary} />
     </Pressable>
   );
 }

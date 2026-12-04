@@ -53,9 +53,7 @@ export function friendlyStatusLabel(status: string | null | undefined): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase();
 }
 
-export function statusDescription(
-  status: string | null | undefined,
-): string | null {
+export function statusDescription(status: string | null | undefined): string | null {
   const raw = status?.trim();
   if (!raw) return null;
   return STATUS_DESCRIPTIONS[raw.toUpperCase()] ?? null;
@@ -78,7 +76,13 @@ export function quoteStatusLabel(status: string | null | undefined): string {
 
 export type QuoteAcceptBlock = {
   /** Short label shown on disabled accept buttons. */
-  reason: 'Delivered' | 'Cancelled' | 'Expired' | 'Failed' | 'Rejected' | 'Driver assigned';
+  reason:
+    | 'Delivered'
+    | 'Cancelled'
+    | 'Expired'
+    | 'Failed'
+    | 'Rejected'
+    | 'Driver assigned';
   /** Full sentence shown in the read-only notice. */
   notice: string;
 };

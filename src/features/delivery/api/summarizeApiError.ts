@@ -112,7 +112,11 @@ export function summarizePaymentApiError(err: unknown): string {
       lines.push(o.detail.trim());
     }
 
-    if (typeof o.title === 'string' && o.title.trim() && o.title !== 'Unprocessable Entity') {
+    if (
+      typeof o.title === 'string' &&
+      o.title.trim() &&
+      o.title !== 'Unprocessable Entity'
+    ) {
       lines.push(o.title.trim());
     }
 
@@ -123,7 +127,11 @@ export function summarizePaymentApiError(err: unknown): string {
         const e = item as Record<string, unknown>;
         const prop = typeof e.property === 'string' ? e.property : 'field';
         const constraints = e.constraints;
-        if (constraints && typeof constraints === 'object' && !Array.isArray(constraints)) {
+        if (
+          constraints &&
+          typeof constraints === 'object' &&
+          !Array.isArray(constraints)
+        ) {
           const keys = Object.keys(constraints as Record<string, unknown>);
           if (keys.length) {
             lines.push(`${prop}: ${keys.join(', ')}`);
@@ -133,7 +141,8 @@ export function summarizePaymentApiError(err: unknown): string {
           continue;
         }
         // NestJS shape: { field: 'recipient.phone', messages: ['phone must be …'] }
-        const field = typeof e.field === 'string' && e.field.trim() ? e.field.trim() : prop;
+        const field =
+          typeof e.field === 'string' && e.field.trim() ? e.field.trim() : prop;
         const messages = e.messages;
         const msgList: string[] = Array.isArray(messages)
           ? messages.map((m) => String(m).trim()).filter(Boolean)

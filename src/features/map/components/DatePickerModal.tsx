@@ -1,4 +1,6 @@
-import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import DateTimePicker, {
+  type DateTimePickerEvent,
+} from '@react-native-community/datetimepicker';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Platform,
@@ -177,7 +179,9 @@ export function DatePickerModal({
                     </Text>
                   </TouchableOpacity>
                   {!!title && (
-                    <Text style={[styles.headerTitle, { color: c.textPrimary }]}>{title}</Text>
+                    <Text style={[styles.headerTitle, { color: c.textPrimary }]}>
+                      {title}
+                    </Text>
                   )}
                   <TouchableOpacity
                     hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}

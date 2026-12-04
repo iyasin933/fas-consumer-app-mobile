@@ -81,8 +81,7 @@ function stopPostcodes(details: unknown, role: 'PICKUP' | 'DROPOFF'): string[] {
     stopsRaw.forEach((stopRaw, index) => {
       const stop = asRecord(stopRaw);
       if (!stop) return;
-      const type =
-        typeof stop.type === 'string' ? stop.type.trim().toUpperCase() : '';
+      const type = typeof stop.type === 'string' ? stop.type.trim().toUpperCase() : '';
       const isPickup = type === 'PICKUP';
       const isDropoff = type === 'DROPOFF' || type === 'DELIVERY';
       if (role === 'PICKUP' && isPickup) candidates.push(...stopTexts(stop));

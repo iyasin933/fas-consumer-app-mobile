@@ -53,16 +53,23 @@ export function RecipientDetailsScreen() {
   const recipientDialCode = useDeliveryOrderDraftStore((s) => s.recipientDialCode);
   const recipientPhoneLocal = useDeliveryOrderDraftStore((s) => s.recipientPhoneLocal);
   const recipientNotes = useDeliveryOrderDraftStore((s) => s.recipientNotes);
-  const prohibitedItemsDisclaimerDismissed = useDeliveryOrderDraftStore((s) => s.prohibitedItemsDisclaimerDismissed);
+  const prohibitedItemsDisclaimerDismissed = useDeliveryOrderDraftStore(
+    (s) => s.prohibitedItemsDisclaimerDismissed,
+  );
   const setRecipient = useDeliveryOrderDraftStore((s) => s.setRecipient);
-  const dismissProhibitedItemsDisclaimer = useDeliveryOrderDraftStore((s) => s.dismissProhibitedItemsDisclaimer);
+  const dismissProhibitedItemsDisclaimer = useDeliveryOrderDraftStore(
+    (s) => s.dismissProhibitedItemsDisclaimer,
+  );
 
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const isCompactHeight = windowHeight < 760;
   const isNarrowWidth = windowWidth < 390;
   const modalHorizontalPadding = isNarrowWidth ? spacing.md : spacing.lg;
   const modalVerticalPadding = isCompactHeight ? spacing.md : spacing.lg;
-  const modalMaxHeight = Math.max(320, windowHeight - insets.top - insets.bottom - modalVerticalPadding * 2);
+  const modalMaxHeight = Math.max(
+    320,
+    windowHeight - insets.top - insets.bottom - modalVerticalPadding * 2,
+  );
 
   const dismissDisclaimer = useCallback(() => {
     Keyboard.dismiss();
@@ -86,17 +93,29 @@ export function RecipientDetailsScreen() {
       return;
     }
     if (!local || local.length < 6) {
-      Alert.alert('Phone required', 'Enter a valid phone number (including area code after the country).');
+      Alert.alert(
+        'Phone required',
+        'Enter a valid phone number (including area code after the country).',
+      );
       return;
     }
     if (!isValidRecipientPhone(recipientDialCode, local)) {
-      Alert.alert('Phone required', 'Enter a valid phone number for the selected country.');
+      Alert.alert(
+        'Phone required',
+        'Enter a valid phone number for the selected country.',
+      );
       return;
     }
     navigation.navigate('ChooseVehicle', {
       repositBookingId: route.params?.repositBookingId,
     });
-  }, [navigation, recipientName, recipientPhoneLocal, recipientDialCode, route.params?.repositBookingId]);
+  }, [
+    navigation,
+    recipientName,
+    recipientPhoneLocal,
+    recipientDialCode,
+    route.params?.repositBookingId,
+  ]);
 
   const styles = useMemo(
     () =>
@@ -109,7 +128,12 @@ export function RecipientDetailsScreen() {
           fontWeight: typography.fontWeight.bold,
           color: colors.textPrimary,
         },
-        label: { fontSize: typography.fontSize.sm, fontWeight: '600', color: colors.textSecondary, marginBottom: 4 },
+        label: {
+          fontSize: typography.fontSize.sm,
+          fontWeight: '600',
+          color: colors.textSecondary,
+          marginBottom: 4,
+        },
         input: {
           borderWidth: 1,
           borderColor: colors.border,
@@ -134,10 +158,24 @@ export function RecipientDetailsScreen() {
           backgroundColor: colors.surface,
           gap: spacing.xs,
         },
-        dialTxt: { fontSize: typography.fontSize.md, fontWeight: '700', color: colors.textPrimary },
+        dialTxt: {
+          fontSize: typography.fontSize.md,
+          fontWeight: '700',
+          color: colors.textPrimary,
+        },
         phoneInput: { flex: 1 },
-        chipsTitle: { fontSize: typography.fontSize.sm, fontWeight: '700', color: colors.textPrimary, marginTop: spacing.sm },
-        chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
+        chipsTitle: {
+          fontSize: typography.fontSize.sm,
+          fontWeight: '700',
+          color: colors.textPrimary,
+          marginTop: spacing.sm,
+        },
+        chipsRow: {
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: spacing.xs,
+          marginTop: spacing.xs,
+        },
         chip: {
           paddingVertical: 6,
           paddingHorizontal: 10,
@@ -210,7 +248,10 @@ export function RecipientDetailsScreen() {
           paddingBottom: 2,
         },
         modalBody: {
-          fontSize: isNarrowWidth || isCompactHeight ? typography.fontSize.sm : typography.fontSize.md,
+          fontSize:
+            isNarrowWidth || isCompactHeight
+              ? typography.fontSize.sm
+              : typography.fontSize.md,
           color: colors.textSecondary,
           lineHeight: isNarrowWidth || isCompactHeight ? 20 : 22,
         },
@@ -223,7 +264,11 @@ export function RecipientDetailsScreen() {
           alignItems: 'center',
           justifyContent: 'center',
         },
-        modalCloseTxt: { color: colors.onPrimary, fontWeight: '700', fontSize: typography.fontSize.md },
+        modalCloseTxt: {
+          color: colors.onPrimary,
+          fontWeight: '700',
+          fontSize: typography.fontSize.md,
+        },
       }),
     [
       colors,
@@ -276,7 +321,10 @@ export function RecipientDetailsScreen() {
           <View>
             <Text style={styles.label}>Phone number</Text>
             <View style={styles.phoneRow}>
-              <Pressable style={styles.dialBtn} onPress={() => setShowCountryPicker(true)}>
+              <Pressable
+                style={styles.dialBtn}
+                onPress={() => setShowCountryPicker(true)}
+              >
                 <Text style={styles.dialTxt}>{recipientDialCode}</Text>
                 <Text style={{ color: colors.muted }}>▾</Text>
               </Pressable>
@@ -304,7 +352,11 @@ export function RecipientDetailsScreen() {
             <Text style={styles.chipsTitle}>Suggested notes</Text>
             <View style={styles.chipsRow}>
               {SUGGESTED_NOTES.map((n) => (
-                <Pressable key={n} style={styles.chip} onPress={() => appendSuggestedNote(n)}>
+                <Pressable
+                  key={n}
+                  style={styles.chip}
+                  onPress={() => appendSuggestedNote(n)}
+                >
                   <Text style={styles.chipTxt}>{n}</Text>
                 </Pressable>
               ))}
@@ -312,7 +364,9 @@ export function RecipientDetailsScreen() {
           </View>
         </ScrollView>
 
-        <View style={[styles.ctaWrap, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+        <View
+          style={[styles.ctaWrap, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}
+        >
           <Pressable style={styles.cta} onPress={onConfirm}>
             <Text style={styles.ctaTxt}>Confirm</Text>
           </Pressable>
@@ -335,7 +389,11 @@ export function RecipientDetailsScreen() {
           accessibilityViewIsModal
         >
           <GestureHandlerRootView style={styles.ghRoot}>
-            <Pressable style={styles.overlayDim} onPress={dismissDisclaimer} accessibilityLabel="Dismiss disclaimer">
+            <Pressable
+              style={styles.overlayDim}
+              onPress={dismissDisclaimer}
+              accessibilityLabel="Dismiss disclaimer"
+            >
               <View style={styles.overlayCardWrap} pointerEvents="box-none">
                 <Pressable
                   onPress={(e) => {

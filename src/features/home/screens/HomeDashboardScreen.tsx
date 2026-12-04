@@ -1,10 +1,14 @@
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { useCallback, useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState, type ReactNode, type Ref } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TurboModuleRegistry, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type ViewShot from 'react-native-view-shot';
 
 import { ActiveJobsBanner } from '@/features/home/components/ActiveJobsBanner';
+import { HomeSupportFab } from '@/features/home/components/HomeSupportFab';
+import { setFeedbackScreenCapture } from '@/features/feedback/feedbackDraft';
+import { useAuthStore } from '@/store/authStore';
 import { HomeOffersSection } from '@/features/home/components/HomeOffersSection';
 import { HomePromoBanner } from '@/features/home/components/HomePromoBanner';
 import { HomeSearchHeader } from '@/features/home/components/HomeSearchHeader';
@@ -21,9 +25,39 @@ import { useTheme } from '@/hooks/useTheme';
 import { spacing } from '@/shared/theme/spacing';
 import type { MainTabParamList, MapScreenPickedPlace } from '@/types/navigation.types';
 
+// Importing ViewShot throws if the installed native build predates the module.
+const FeedbackCaptureView: typeof ViewShot | null = TurboModuleRegistry?.get('RNViewShot')
+  ? require('react-native-view-shot').default
+  : null;
+
+function FeedbackCaptureFrame({
+  captureRef,
+  children,
+}: {
+  captureRef: Ref<ViewShot>;
+  children: ReactNode;
+}) {
+  if (!FeedbackCaptureView) return <View style={styles.root}>{children}</View>;
+
+  return (
+    <FeedbackCaptureView
+      ref={captureRef}
+      options={{ format: 'jpg', quality: 0.6 }}
+      style={styles.root}
+    >
+      {children}
+    </FeedbackCaptureView>
+  );
+}
+
 /** Main “home” feed (tabs add their own `HomeBottomNavigation`). */
 export function HomeDashboardScreen() {
   const { colors } = useTheme();
+  const user = useAuthStore((state) => state.user);
+  const phone = typeof user?.phone === 'string' ? user.phone.trim() : '';
+  const needsPhone = Boolean(
+    user && (!phone || phone.toLowerCase().startsWith('google_')),
+  );
   const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
   const { coords, refresh } = useCurrentLocation(false);
   const { reverse } = useReverseGeocode();
@@ -31,6 +65,18 @@ export function HomeDashboardScreen() {
   const [whereToOpen, setWhereToOpen] = useState(false);
   const [resolving, setResolving] = useState(false);
   const inFlightRef = useRef(false);
+  const feedbackShotRef = useRef<ViewShot>(null);
+
+  const openFeedback = useCallback(async () => {
+    let captureUri: string | null = null;
+    try {
+      captureUri = (await feedbackShotRef.current?.capture?.()) ?? null;
+    } catch {
+      captureUri = null;
+    }
+    setFeedbackScreenCapture(captureUri);
+    navigation.getParent()?.navigate('CustomerFeedback' as never);
+  }, [navigation]);
 
   const navigateToMapWith = useCallback(
     (place: MapScreenPickedPlace) => {
@@ -101,7 +147,7 @@ export function HomeDashboardScreen() {
       style={[styles.safe, { backgroundColor: colors.background }]}
       edges={['top', 'bottom']}
     >
-      <View style={styles.root}>
+      <FeedbackCaptureFrame captureRef={feedbackShotRef}>
         <HomeSearchHeader
           onOpenWhereTo={() => setWhereToOpen(true)}
           resolving={resolving}
@@ -111,6 +157,47 @@ export function HomeDashboardScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
+          {needsPhone ? (
+            <View
+              style={{
+                padding: spacing.md,
+                borderRadius: 16,
+                backgroundColor: colors.surface,
+                borderWidth: 1,
+                borderColor: colors.border,
+                gap: spacing.sm,
+              }}
+              testID="google-phone-reminder"
+            >
+              <View
+                style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
+              >
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text
+                    style={{ color: colors.textPrimary, fontWeight: '700', fontSize: 15 }}
+                  >
+                    Add your mobile number
+                  </Text>
+                  <Text
+                    style={{ color: colors.textSecondary, fontSize: 13, lineHeight: 18 }}
+                  >
+                    Google didn’t provide a phone number. Add one in your profile so we
+                    can reach you about your deliveries.
+                  </Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => navigation.navigate('Settings')}
+                  style={{ paddingHorizontal: spacing.sm, paddingVertical: spacing.xs }}
+                  testID="google-phone-reminder-action"
+                >
+                  <Text style={{ color: colors.primary, fontWeight: '700' }}>
+                    Add number
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
           <HomePromoBanner />
           <ActiveJobsBanner />
           <HomeServiceGrid />
@@ -126,7 +213,8 @@ export function HomeDashboardScreen() {
           bias={coords ? { lat: coords.latitude, lng: coords.longitude } : undefined}
           title="Where to?"
         />
-      </View>
+        <HomeSupportFab onPress={() => void openFeedback()} />
+      </FeedbackCaptureFrame>
     </SafeAreaView>
   );
 }

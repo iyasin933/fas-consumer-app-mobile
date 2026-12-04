@@ -54,7 +54,10 @@ export function pickUserIdFromProfile(user: AuthUserProfile | null): number | nu
     if (ru && typeof ru === 'object') {
       const u = ru as Record<string, unknown>;
       return (
-        coerceNumericId(u.id) ?? coerceNumericId(u.userId) ?? coerceNumericId(u.user_id) ?? null
+        coerceNumericId(u.id) ??
+        coerceNumericId(u.userId) ??
+        coerceNumericId(u.user_id) ??
+        null
       );
     }
   }

@@ -69,15 +69,28 @@ export function PalletTypePickerModal({
           alignItems: 'center',
           paddingVertical: spacing.md,
         },
-        cancelTxt: { fontSize: typography.fontSize.md, color: colors.textSecondary, fontWeight: '600' },
+        cancelTxt: {
+          fontSize: typography.fontSize.md,
+          color: colors.textSecondary,
+          fontWeight: '600',
+        },
       }),
-    [colors.border, colors.primary, colors.surface, colors.textPrimary, colors.textSecondary],
+    [
+      colors.border,
+      colors.primary,
+      colors.surface,
+      colors.textPrimary,
+      colors.textSecondary,
+    ],
   );
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} onPress={() => {}}>
+        <Pressable
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}
+          onPress={() => {}}
+        >
           <View style={styles.grab} />
           <Text style={styles.head}>{title}</Text>
           <FlatList
@@ -92,7 +105,11 @@ export function PalletTypePickerModal({
                   onClose();
                 }}
               >
-                <Text style={[styles.rowTxt, item.value === selectedValue && styles.rowSel]}>{item.label}</Text>
+                <Text
+                  style={[styles.rowTxt, item.value === selectedValue && styles.rowSel]}
+                >
+                  {item.label}
+                </Text>
               </Pressable>
             )}
           />

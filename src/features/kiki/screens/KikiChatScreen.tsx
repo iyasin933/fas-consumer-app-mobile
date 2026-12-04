@@ -13,10 +13,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import Animated, {
-  FadeInRight,
-  LinearTransition,
-} from 'react-native-reanimated';
+import Animated, { FadeInRight, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { KikiChatInput } from '@/features/kiki/components/KikiChatInput';
@@ -291,14 +288,10 @@ export function KikiChatScreen() {
   const showChat = useKikiChatStore((s) => s.showChat);
   const initialMessage = useKikiChatStore((s) => s.initialMessage);
   const pendingGuestMessage = useKikiChatStore((s) => s.pendingGuestMessage);
-  const activeConversationKey = useKikiChatStore(
-    (s) => s.activeConversationKey,
-  );
+  const activeConversationKey = useKikiChatStore((s) => s.activeConversationKey);
   const currentSessionId = useKikiChatStore((s) => s.currentSessionId);
   const conversation = useKikiChatStore((s) =>
-    s.activeConversationKey
-      ? s.conversations[s.activeConversationKey]
-      : undefined,
+    s.activeConversationKey ? s.conversations[s.activeConversationKey] : undefined,
   );
   const messages = conversation?.messages ?? EMPTY_MESSAGES;
   const status = conversation?.status ?? 'idle';
@@ -323,10 +316,8 @@ export function KikiChatScreen() {
   const createSessionMutation = useCreateKikiSession();
   const updateSessionMutation = useUpdateKikiSession();
   const { data: sessionData } = useKikiSession(currentSessionId);
-  const {
-    data: messagesData,
-    isFetching: isMessagesFetching,
-  } = useKikiMessages(currentSessionId);
+  const { data: messagesData, isFetching: isMessagesFetching } =
+    useKikiMessages(currentSessionId);
 
   const activeBookingId = useMemo(() => {
     const bookingMessage = [...messages]
@@ -379,10 +370,8 @@ export function KikiChatScreen() {
   }, [activeConversationKey]);
 
   useEffect(() => {
-    const showEvent =
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent =
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
     const showSubscription = Keyboard.addListener(showEvent, () => {
       setKeyboardVisible(true);
     });
@@ -414,15 +403,14 @@ export function KikiChatScreen() {
     void (async () => {
       try {
         if (__DEV__) {
-          console.log('[KikiChat] resolving load details from booking id', activeBookingId);
+          console.log(
+            '[KikiChat] resolving load details from booking id',
+            activeBookingId,
+          );
         }
-        const response = await fetchLoadDetailsById(
-          activeBookingId,
-          controller.signal,
-        );
+        const response = await fetchLoadDetailsById(activeBookingId, controller.signal);
         console.log('[KikiChat] load details response', response);
         if (cancelled) return;
-
 
         const root = response as Record<string, unknown> | undefined;
         const result =
@@ -452,7 +440,7 @@ export function KikiChatScreen() {
             result?.id ??
             result?.bookingId ??
             result?.booking_id ??
-            ''
+            '',
         ).trim();
         if (candidate) {
           if (__DEV__) {
@@ -484,26 +472,21 @@ export function KikiChatScreen() {
   useKikiQuotesSocket(activeConversationKey, subscriptionLoadId);
 
   // Fetch existing quotes by load ID on mount / when loadId appears
-  const hydrateQuotesFromMessages = useCallback((
-    conversationKey: string,
-    history: KikiMessage[],
-  ) => {
-    const store = useKikiChatStore.getState();
-    for (const message of history) {
-      const metadata = message.metadata as Record<string, unknown> | undefined;
-      const quote = metadata?.quote as KikiQuote | undefined;
-      if (metadata?.type === 'quote_received' && quote) {
-        store.upsertQuote(conversationKey, quote);
+  const hydrateQuotesFromMessages = useCallback(
+    (conversationKey: string, history: KikiMessage[]) => {
+      const store = useKikiChatStore.getState();
+      for (const message of history) {
+        const metadata = message.metadata as Record<string, unknown> | undefined;
+        const quote = metadata?.quote as KikiQuote | undefined;
+        if (metadata?.type === 'quote_received' && quote) {
+          store.upsertQuote(conversationKey, quote);
+        }
       }
-    }
-  }, []);
+    },
+    [],
+  );
   useEffect(() => {
-    if (
-      !isFocused ||
-      !showChat ||
-      !activeConversationKey ||
-      !subscriptionLoadId
-    ) {
+    if (!isFocused || !showChat || !activeConversationKey || !subscriptionLoadId) {
       return;
     }
     let cancelled = false;
@@ -516,10 +499,7 @@ export function KikiChatScreen() {
         if (__DEV__) {
           console.log('[KikiChat] fetching quotes for loadId', subscriptionLoadId);
         }
-        const rows = await fetchQuotesByLoadId(
-          subscriptionLoadId,
-          controller.signal,
-        );
+        const rows = await fetchQuotesByLoadId(subscriptionLoadId, controller.signal);
         if (cancelled) return;
 
         if (__DEV__) {
@@ -536,10 +516,7 @@ export function KikiChatScreen() {
         const store = useKikiChatStore.getState();
         for (const row of rows) {
           if (cancelled) break;
-          store.upsertQuote(
-            ownerKey,
-            row as import('@/features/kiki/types').KikiQuote,
-          );
+          store.upsertQuote(ownerKey, row as import('@/features/kiki/types').KikiQuote);
         }
         if (__DEV__) {
           console.log(
@@ -561,13 +538,7 @@ export function KikiChatScreen() {
       controller.abort();
       setQuotesLoading(ownerKey, false);
     };
-  }, [
-    activeConversationKey,
-    isFocused,
-    setQuotesLoading,
-    showChat,
-    subscriptionLoadId,
-  ]);
+  }, [activeConversationKey, isFocused, setQuotesLoading, showChat, subscriptionLoadId]);
 
   // Load historical messages when session is loaded
   useEffect(() => {
@@ -578,11 +549,7 @@ export function KikiChatScreen() {
     const serverMessages = messagesData?.data;
     const wouldRegressLocalConversation =
       serverMessages != null && serverMessages.length < messages.length;
-    if (
-      serverMessages &&
-      status !== 'streaming' &&
-      !wouldRegressLocalConversation
-    ) {
+    if (serverMessages && status !== 'streaming' && !wouldRegressLocalConversation) {
       const history = [...serverMessages];
       const sorted = history
         .filter((message) => {
@@ -736,10 +703,7 @@ export function KikiChatScreen() {
 
   const isLoading = status === 'streaming';
   const quoteRequestInProgress =
-    isFocused &&
-    showChat &&
-    subscriptionLoadId != null &&
-    quotesLoading;
+    isFocused && showChat && subscriptionLoadId != null && quotesLoading;
   const quoteCaptions = useMemo(
     () => [
       'Finding drivers near your area...',
@@ -858,16 +822,10 @@ export function KikiChatScreen() {
                 accessibilityLabel={`${quotesExpanded ? 'Hide' : 'Show'} ${sortedQuotes.length} driver quotes`}
               >
                 <View style={styles.quoteTrayTitleWrap}>
-                  <Ionicons
-                    name="pricetags-outline"
-                    size={17}
-                    color={colors.primary}
-                  />
+                  <Ionicons name="pricetags-outline" size={17} color={colors.primary} />
                   <Text style={styles.quoteTrayTitle}>Driver quotes</Text>
                   <View style={styles.quoteCountBadge}>
-                    <Text style={styles.quoteCountText}>
-                      {sortedQuotes.length}
-                    </Text>
+                    <Text style={styles.quoteCountText}>{sortedQuotes.length}</Text>
                   </View>
                 </View>
                 <View style={styles.quoteTrayAction}>
@@ -933,11 +891,7 @@ export function KikiChatScreen() {
                       {quoteLoaderVisible ? (
                         <ActivityIndicator size="small" color={colors.primary} />
                       ) : (
-                        <Ionicons
-                          name="radio"
-                          size={18}
-                          color={colors.primary}
-                        />
+                        <Ionicons name="radio" size={18} color={colors.primary} />
                       )}
                       <Text style={styles.utilityStatusText} numberOfLines={1}>
                         {quoteCaptions[quoteCaptionIndex]}
@@ -955,11 +909,7 @@ export function KikiChatScreen() {
                       hitSlop={8}
                     >
                       <Text style={styles.detailsButtonText}>Booking details</Text>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={16}
-                        color={colors.primary}
-                      />
+                      <Ionicons name="chevron-forward" size={16} color={colors.primary} />
                     </Pressable>
                   ) : null}
                 </View>

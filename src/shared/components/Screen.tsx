@@ -18,7 +18,10 @@ export function Screen({
 }: ScreenProps) {
   const { colors } = useTheme();
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }, style]} edges={edges}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }, style]}
+      edges={edges}
+    >
       {children}
     </SafeAreaView>
   );

@@ -15,14 +15,18 @@ export type LoadQuoteRow = {
 };
 
 /** Narrow a quote event into a stable row for the store; returns null if unusable. */
-export function normalizeQuoteSocketPayload(data: unknown): Omit<LoadQuoteRow, 'receivedAt' | 'source'> | null {
+export function normalizeQuoteSocketPayload(
+  data: unknown,
+): Omit<LoadQuoteRow, 'receivedAt' | 'source'> | null {
   if (data == null || typeof data !== 'object') return null;
   const d = data as Record<string, unknown>;
-  const quote = d.quote && typeof d.quote === 'object' ? (d.quote as Record<string, unknown>) : null;
+  const quote =
+    d.quote && typeof d.quote === 'object' ? (d.quote as Record<string, unknown>) : null;
 
   const quoteIdRaw = quote?.quoteId ?? quote?.quote_id ?? d.quoteId ?? d.quote_id;
   const loadIdRaw = quote?.loadId ?? quote?.load_id ?? d.loadId ?? d.load_id;
-  const bookingIdRaw = quote?.bookingId ?? quote?.booking_id ?? d.bookingId ?? d.booking_id;
+  const bookingIdRaw =
+    quote?.bookingId ?? quote?.booking_id ?? d.bookingId ?? d.booking_id;
 
   const loadId = loadIdRaw != null ? String(loadIdRaw).trim() : '';
   if (!loadId) return null;
@@ -33,7 +37,8 @@ export function normalizeQuoteSocketPayload(data: unknown): Omit<LoadQuoteRow, '
       : `anon-${loadId}-${Date.now()}`;
 
   let bookingId: string | undefined;
-  if (typeof bookingIdRaw === 'string' && bookingIdRaw.trim()) bookingId = bookingIdRaw.trim();
+  if (typeof bookingIdRaw === 'string' && bookingIdRaw.trim())
+    bookingId = bookingIdRaw.trim();
   else if (bookingIdRaw != null && typeof bookingIdRaw !== 'object')
     bookingId = String(bookingIdRaw).trim() || undefined;
 

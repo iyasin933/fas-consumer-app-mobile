@@ -40,7 +40,11 @@ function fmtTime(iso: string): string {
 }
 function fmtDate(iso: string): string {
   const d = new Date(iso);
-  return d.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(undefined, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 }
 
 function sameCalendarDay(a: Date, b: Date): boolean {
@@ -145,7 +149,9 @@ export function ScheduledPills({
         const n = new Date();
         if (merged < n) {
           merged = n;
-          setToast('Pickup cannot be in the past — set to the earliest time available now.');
+          setToast(
+            'Pickup cannot be in the past — set to the earliest time available now.',
+          );
         }
         onWindowChange(singleInstantWindow(merged));
         return;
@@ -156,9 +162,19 @@ export function ScheduledPills({
         let from = mergeStopDateTime(dateISO, picked.toISOString());
         if (from < minDropoffAt) {
           from = new Date(minDropoffAt);
-          setToast('Adjusted to the earliest valid dropoff (after pickup + drive + 1h buffer).');
+          setToast(
+            'Adjusted to the earliest valid dropoff (after pickup + drive + 1h buffer).',
+          );
           onDateChange(
-            new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12, 0, 0, 0).toISOString(),
+            new Date(
+              from.getFullYear(),
+              from.getMonth(),
+              from.getDate(),
+              12,
+              0,
+              0,
+              0,
+            ).toISOString(),
           );
           onWindowChange(rangeWindow(from, 30));
           return;
@@ -173,7 +189,9 @@ export function ScheduledPills({
         const n = new Date();
         if (merged < n) {
           merged = n;
-          setToast('Stop time cannot be in the past — set to the earliest time available now.');
+          setToast(
+            'Stop time cannot be in the past — set to the earliest time available now.',
+          );
         }
         onWindowChange(rangeWindow(merged, 30));
         return;
@@ -183,7 +201,16 @@ export function ScheduledPills({
       const from = mergeStopDateTime(dateISO, picked.toISOString());
       onWindowChange(rangeWindow(from, 30));
     },
-    [isPickup, isDropoff, isStop, minDropoffAt, dateISO, onWindowChange, onDateChange, setToast],
+    [
+      isPickup,
+      isDropoff,
+      isStop,
+      minDropoffAt,
+      dateISO,
+      onWindowChange,
+      onDateChange,
+      setToast,
+    ],
   );
 
   const handleDateConfirm = useCallback(
@@ -195,9 +222,19 @@ export function ScheduledPills({
         const merged = mergeStopDateTime(iso, window?.fromISO);
         if (merged < minDropoffAt) {
           const c = new Date(minDropoffAt);
-          setToast('Adjusted to the earliest valid dropoff (after pickup + drive + 1h buffer).');
+          setToast(
+            'Adjusted to the earliest valid dropoff (after pickup + drive + 1h buffer).',
+          );
           onDateChange(
-            new Date(c.getFullYear(), c.getMonth(), c.getDate(), 12, 0, 0, 0).toISOString(),
+            new Date(
+              c.getFullYear(),
+              c.getMonth(),
+              c.getDate(),
+              12,
+              0,
+              0,
+              0,
+            ).toISOString(),
           );
           onWindowChange(rangeWindow(c, 30));
           return;
@@ -318,7 +355,9 @@ export function ScheduledPills({
         <Text
           style={[
             styles.pillTxt,
-            { color: disabled ? c.textSecondary : window ? c.brandGreen : c.textSecondary },
+            {
+              color: disabled ? c.textSecondary : window ? c.brandGreen : c.textSecondary,
+            },
           ]}
           numberOfLines={1}
         >
@@ -354,7 +393,13 @@ export function ScheduledPills({
         <Text
           style={[
             styles.pillTxt,
-            { color: disabled ? c.textSecondary : dateISO ? c.brandGreen : c.textSecondary },
+            {
+              color: disabled
+                ? c.textSecondary
+                : dateISO
+                  ? c.brandGreen
+                  : c.textSecondary,
+            },
           ]}
           numberOfLines={1}
         >

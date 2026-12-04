@@ -334,7 +334,10 @@ export function ChooseVehicleScreen() {
         'Enter a valid phone number for the selected country. The driver needs it to reach the recipient.',
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Review Phone', onPress: () => navigation.navigate('RecipientDetails') },
+          {
+            text: 'Review Phone',
+            onPress: () => navigation.navigate('RecipientDetails'),
+          },
         ],
       );
       return;
@@ -384,8 +387,7 @@ export function ChooseVehicleScreen() {
         };
 
         const repostResponse = await repostBooking(repostId, repostBody);
-        const newLoadId =
-          extractLoadIdFromRepostResponse(repostResponse) ?? repostId;
+        const newLoadId = extractLoadIdFromRepostResponse(repostResponse) ?? repostId;
         if (newLoadId) notifyLoadCreatedForQuotes(newLoadId);
         useDeliveryOrderDraftStore
           .getState()

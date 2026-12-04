@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -10,10 +11,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import MapView, {
   Marker,
   Polyline,
@@ -29,12 +27,19 @@ import {
   fetchCurrentDropyouLocation,
   fetchLoadDetailsById,
 } from '@/api/modules/dropyou.api';
+import { useDeliveryRoadRoute } from '@/features/delivery/hooks/useDeliveryRoadRoute';
 import { useLoadQuotesSocket } from '@/features/delivery/providers/LoadQuotesSocketProvider';
 import { useDeliveryOrderDraftStore } from '@/features/delivery/store/deliveryOrderDraftStore';
 import {
   friendlyStatusLabel,
   statusDescription,
 } from '@/features/delivery/utils/deliveryStatus';
+import {
+  ENDPOINT_PIN_ANCHOR,
+  ENDPOINT_PIN_CENTER_OFFSET,
+  ENDPOINT_PIN_IMAGES,
+  VEHICLE_PIN_IMAGE,
+} from '@/features/map/components/MapMarker';
 import { useTheme } from '@/hooks/useTheme';
 import { SegmentedTabs } from '@/shared/components/SegmentedTabs';
 import { Skeleton } from '@/shared/components/Skeleton';
@@ -101,9 +106,8 @@ function stringAt(value: unknown, paths: string[][]): string | null {
 
 function numberAt(value: unknown, paths: string[][]): number | null {
   for (const path of paths) {
-    const raw = nested(value, path);
-    const n = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : NaN;
-    if (Number.isFinite(n)) return n;
+    const number = numberFrom(nested(value, path));
+    if (number != null) return number;
   }
   return null;
 }
@@ -208,6 +212,28 @@ function coordsAt(value: unknown, role: 'pickup' | 'dropoff'): LatLng | null {
   return latitude == null || longitude == null ? null : { latitude, longitude };
 }
 
+function bookingWaypoints(value: unknown): LatLng[] | undefined {
+  const bookingStops = nested(value, ['booking', 'stops']);
+  const stops = Array.isArray(bookingStops) ? bookingStops : nested(value, ['stops']);
+  if (!Array.isArray(stops)) return undefined;
+
+  return stops.flatMap((stop) => {
+    const latitude = numberAt(stop, [
+      ['location', 'latitude'],
+      ['location', 'lat'],
+      ['latitude'],
+      ['lat'],
+    ]);
+    const longitude = numberAt(stop, [
+      ['location', 'longitude'],
+      ['location', 'lng'],
+      ['longitude'],
+      ['lng'],
+    ]);
+    return latitude == null || longitude == null ? [] : [{ latitude, longitude }];
+  });
+}
+
 function vehicleIdFrom(value: unknown): string | null {
   const direct = stringAt(value, [
     ['order', 'executorVehicleId'],
@@ -284,10 +310,11 @@ function timelineEntriesFromDetails(details: unknown): TimelineEntry[] {
       ? arrayAt(details, [['statusHistory']]).map((item) => ({
           status: stringAt(item, [['status']]) ?? '',
           time: stringAt(item, [['timestamp']]) ?? '',
-          eta: stringAt(item, [
-            ['additionalData', 'additionalData', 'estimatedArrivalTime'],
-            ['additionalData', 'estimatedArrivalTime'],
-          ]) ?? undefined,
+          eta:
+            stringAt(item, [
+              ['additionalData', 'additionalData', 'estimatedArrivalTime'],
+              ['additionalData', 'estimatedArrivalTime'],
+            ]) ?? undefined,
         }))
       : arrayAt(details, [['bookingStatuses']]).map((item) => ({
           status: stringAt(item, [['bookingStatus'], ['status']]) ?? '',
@@ -344,25 +371,13 @@ function interpolatePoint(from: LatLng, to: LatLng, progress: number): LatLng {
   };
 }
 
-function TrackingMarker({
-  icon,
-  color,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  color: string;
-}) {
-  return (
-    <View style={[markerStyles.pin, { backgroundColor: color }]}>
-      <Ionicons name={icon} size={17} color="#ffffff" />
-    </View>
-  );
-}
-
 export function DeliveryTrackingScreen({ route }: Props) {
   const { colors, isDark } = useTheme();
+  const isFocused = useIsFocused();
   const { width: windowWidth } = useWindowDimensions();
   const {
     loadId,
+    bookingId,
     vehicleName: routeVehicleName,
     amountPence,
     carrierName,
@@ -371,8 +386,14 @@ export function DeliveryTrackingScreen({ route }: Props) {
     pickupTimeLabel: routePickupTimeLabel,
     dropoffTimeLabel: routeDropoffTimeLabel,
   } = route.params;
-  const pickupDraft = useDeliveryOrderDraftStore((s) => s.pickup);
-  const dropoffDraft = useDeliveryOrderDraftStore((s) => s.dropoff);
+  const draftPickup = useDeliveryOrderDraftStore((s) => s.pickup);
+  const draftDropoff = useDeliveryOrderDraftStore((s) => s.dropoff);
+  const draftLoadId = useDeliveryOrderDraftStore((s) => s.createdLoadId);
+  const draftBookingId = useDeliveryOrderDraftStore((s) => s.createdBookingId);
+  const matchesDraft =
+    draftLoadId === loadId || (Boolean(bookingId) && draftBookingId === bookingId);
+  const pickupDraft = matchesDraft ? draftPickup : null;
+  const dropoffDraft = matchesDraft ? draftDropoff : null;
   const {
     subscribeToLoad,
     unsubscribeFromLoad,
@@ -413,10 +434,12 @@ export function DeliveryTrackingScreen({ route }: Props) {
       (dropoffDraft ? { latitude: dropoffDraft.lat, longitude: dropoffDraft.lng } : null),
     [details, dropoffDraft],
   );
-  const routeCoords = useMemo(
-    () => (pickupCoords && dropoffCoords ? [pickupCoords, dropoffCoords] : []),
-    [dropoffCoords, pickupCoords],
-  );
+  const waypoints = useMemo(() => bookingWaypoints(details), [details]);
+  const roadRoute = useDeliveryRoadRoute(pickupCoords, dropoffCoords, {
+    active: isFocused,
+    waypoints,
+    useCurrentDraft: matchesDraft,
+  });
   const vehicleId = useMemo(
     () => vehicleIdFrom(details) ?? vehicleIdFrom(fallbackTrip),
     [details, fallbackTrip],
@@ -439,22 +462,16 @@ export function DeliveryTrackingScreen({ route }: Props) {
     const ratio = SHEET_SNAP_RATIOS[sheetIndex] ?? SHEET_SNAP_RATIOS[1];
     return Math.max(1, screenHeight * (1 - ratio));
   }, [screenHeight, sheetIndex]);
-  const mapRegion = useMemo(
-    () =>
-      focusedRegionFor(
-        displayedVehicle ?? targetVehicleLocation ?? pickupCoords ?? dropoffCoords,
-        screenHeight,
-        visibleMapHeight,
-      ),
-    [
-      displayedVehicle,
-      dropoffCoords,
-      pickupCoords,
-      screenHeight,
-      targetVehicleLocation,
-      visibleMapHeight,
-    ],
-  );
+  const cameraPoint = targetVehicleLocation ?? pickupCoords ?? dropoffCoords;
+  const cameraLatitude = cameraPoint?.latitude;
+  const cameraLongitude = cameraPoint?.longitude;
+  const mapRegion = useMemo(() => {
+    const point =
+      cameraLatitude == null || cameraLongitude == null
+        ? null
+        : { latitude: cameraLatitude, longitude: cameraLongitude };
+    return focusedRegionFor(point, screenHeight, visibleMapHeight);
+  }, [cameraLatitude, cameraLongitude, screenHeight, visibleMapHeight]);
 
   useEffect(() => {
     displayedVehicleRef.current = displayedVehicle;
@@ -525,7 +542,8 @@ export function DeliveryTrackingScreen({ route }: Props) {
   const latestTimelineEntry = timelineData[0];
   const latestEtaLabel = formatTimestampLabel(latestTimelineEntry?.eta);
   const vehicleNow = displayedVehicle ?? targetVehicleLocation;
-  const vehicleNowLabel = vehicleNow?.address ?? (vehicleNow ? 'Driver location received' : null);
+  const vehicleNowLabel =
+    vehicleNow?.address ?? (vehicleNow ? 'Driver location received' : null);
   const priceLabel = formatGbpFromPence(amountPence);
   const sheetSnapPoints = useMemo(() => ['30%', '58%', '88%'], []);
   const mapActionsStyle = useAnimatedStyle(() => ({
@@ -669,10 +687,7 @@ export function DeliveryTrackingScreen({ route }: Props) {
     const narrow = windowWidth < 380;
     return StyleSheet.create({
       safe: { flex: 1, backgroundColor: colors.background },
-      mapWrap: {
-        flex: 1,
-        backgroundColor: '#EEF2F7',
-      },
+        mapWrap: { flex: 1, backgroundColor: colors.background },
       map: { ...StyleSheet.absoluteFillObject },
       mapActions: {
         position: 'absolute',
@@ -879,31 +894,47 @@ export function DeliveryTrackingScreen({ route }: Props) {
           toolbarEnabled={false}
           loadingBackgroundColor={colors.background}
           userInterfaceStyle={isDark ? 'dark' : 'light'}
-          customMapStyle={isDark && Platform.OS === 'android' ? DARK_MAP_STYLE : undefined}
+          customMapStyle={
+            isDark && Platform.OS === 'android' ? DARK_MAP_STYLE : undefined
+          }
         >
-          {routeCoords.length === 2 ? (
+          {roadRoute.length >= 2 ? (
             <Polyline
-              coordinates={routeCoords}
-              strokeColor={colors.primary}
-              strokeWidth={5}
+              coordinates={roadRoute}
+              strokeColor={ROUTE_MARKER_COLORS.pickup}
+              strokeWidth={4}
               lineCap="round"
               lineJoin="round"
             />
           ) : null}
           {pickupCoords ? (
-            <Marker coordinate={pickupCoords} anchor={{ x: 0.5, y: 0.5 }}>
-              <TrackingMarker icon="location-sharp" color={ROUTE_MARKER_COLORS.pickup} />
-            </Marker>
+            <Marker
+              coordinate={pickupCoords}
+              image={ENDPOINT_PIN_IMAGES.pickup[isDark ? 'dark' : 'light']}
+              anchor={ENDPOINT_PIN_ANCHOR}
+              centerOffset={ENDPOINT_PIN_CENTER_OFFSET}
+              tracksViewChanges={false}
+              zIndex={30}
+            />
           ) : null}
           {dropoffCoords ? (
-            <Marker coordinate={dropoffCoords} anchor={{ x: 0.5, y: 0.5 }}>
-              <TrackingMarker icon="flag" color={ROUTE_MARKER_COLORS.dropoff} />
-            </Marker>
+            <Marker
+              coordinate={dropoffCoords}
+              image={ENDPOINT_PIN_IMAGES.dropoff}
+              anchor={ENDPOINT_PIN_ANCHOR}
+              centerOffset={ENDPOINT_PIN_CENTER_OFFSET}
+              tracksViewChanges={false}
+              zIndex={28}
+            />
           ) : null}
           {displayedVehicle ? (
-            <Marker coordinate={displayedVehicle} anchor={{ x: 0.5, y: 0.5 }}>
-              <TrackingMarker icon="car-sport" color="#111827" />
-            </Marker>
+            <Marker
+              coordinate={displayedVehicle}
+              image={VEHICLE_PIN_IMAGE}
+              anchor={{ x: 0.5, y: 0.5 }}
+              tracksViewChanges={false}
+              zIndex={31}
+            />
           ) : null}
         </MapView>
         <Animated.View style={[styles.mapActions, mapActionsStyle]}>
@@ -913,7 +944,7 @@ export function DeliveryTrackingScreen({ route }: Props) {
             accessibilityRole="button"
             accessibilityLabel="Recenter tracking map"
           >
-            <Ionicons name="locate" size={20} color={colors.textPrimary} />
+            <Ionicons name="navigate" size={20} color={colors.textPrimary} />
           </Pressable>
         </Animated.View>
       </View>
@@ -1016,7 +1047,10 @@ export function DeliveryTrackingScreen({ route }: Props) {
                     const isLast = index === timelineData.length - 1;
                     const eta = formatTimestampLabel(item.eta);
                     return (
-                      <View key={`${item.status}-${item.time}-${index}`} style={styles.timelineRow}>
+                      <View
+                        key={`${item.status}-${item.time}-${index}`}
+                        style={styles.timelineRow}
+                      >
                         <View style={styles.timelineRail}>
                           <View
                             style={[
@@ -1030,16 +1064,15 @@ export function DeliveryTrackingScreen({ route }: Props) {
                           {isLast ? null : <View style={styles.timelineLine} />}
                         </View>
                         <View
-                          style={[
-                            styles.timelineCopy,
-                            isLast && styles.timelineCopyLast,
-                          ]}
+                          style={[styles.timelineCopy, isLast && styles.timelineCopyLast]}
                         >
                           <Text style={styles.label}>{statusLabelText(item.status)}</Text>
                           <Text style={styles.value}>
                             {formatTimestampLabel(item.time) ?? cleanTimeLabel(item.time)}
                           </Text>
-                          {eta ? <Text style={styles.timelineMeta}>ETA {eta}</Text> : null}
+                          {eta ? (
+                            <Text style={styles.timelineMeta}>ETA {eta}</Text>
+                          ) : null}
                         </View>
                       </View>
                     );
@@ -1050,7 +1083,9 @@ export function DeliveryTrackingScreen({ route }: Props) {
           ) : (
             <View style={styles.card}>
               <View style={styles.row}>
-                <View style={[styles.iconWrap, { backgroundColor: colors.primary + '18' }]}>
+                <View
+                  style={[styles.iconWrap, { backgroundColor: colors.primary + '18' }]}
+                >
                   <Ionicons name="car-sport" size={18} color={colors.primary} />
                 </View>
                 <View style={styles.rowCopy}>
@@ -1059,7 +1094,9 @@ export function DeliveryTrackingScreen({ route }: Props) {
                 </View>
               </View>
               <View style={styles.row}>
-                <View style={[styles.iconWrap, { backgroundColor: colors.primary + '18' }]}>
+                <View
+                  style={[styles.iconWrap, { backgroundColor: colors.primary + '18' }]}
+                >
                   <Ionicons name="cube" size={18} color={colors.primary} />
                 </View>
                 <View style={styles.rowCopy}>
@@ -1121,20 +1158,3 @@ export function DeliveryTrackingScreen({ route }: Props) {
     </SafeAreaView>
   );
 }
-
-const markerStyles = StyleSheet.create({
-  pin: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: '#ffffff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.22,
-    shadowRadius: 5,
-    elevation: 5,
-  },
-});

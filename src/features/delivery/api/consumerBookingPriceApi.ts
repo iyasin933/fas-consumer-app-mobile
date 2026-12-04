@@ -3,7 +3,10 @@ import { isAxiosError } from 'axios';
 import { api } from '@/api/client';
 import type { ContentDimensionsDraft, PalletLineDraft } from '@/features/delivery/types';
 import { extractRegionHint } from '@/features/delivery/utils/regionHint';
-import { durationSecFromHaversineKm, haversineKm } from '@/features/delivery/utils/routeEstimate';
+import {
+  durationSecFromHaversineKm,
+  haversineKm,
+} from '@/features/delivery/utils/routeEstimate';
 import type { DeliveryTab, PlaceValue } from '@/features/map/types';
 
 /**
@@ -68,7 +71,9 @@ export type BuildConsumerBookingPriceInput = {
 };
 
 /** Maps the user's map tab selection to the booking-price `deliveryType` query value. */
-export function bookingPriceDeliveryTypeFromMapTab(tab: DeliveryTab): BookingPriceDeliveryTypeFromMapTab {
+export function bookingPriceDeliveryTypeFromMapTab(
+  tab: DeliveryTab,
+): BookingPriceDeliveryTypeFromMapTab {
   return tab === 'sameDay' ? 'same_day' : 'scheduled';
 }
 
@@ -76,7 +81,9 @@ export function bookingPriceDeliveryTypeFromMapTab(tab: DeliveryTab): BookingPri
  * Builds query inputs from map + draft state. The booking-price endpoint expects
  * the same units as the web app: miles for `distance` and minutes for `duration`.
  */
-export function buildConsumerBookingPriceParams(input: BuildConsumerBookingPriceInput): ConsumerBookingPriceParams {
+export function buildConsumerBookingPriceParams(
+  input: BuildConsumerBookingPriceInput,
+): ConsumerBookingPriceParams {
   let distanceKm = (input.routeDistanceM ?? 0) / 1000;
   if (!Number.isFinite(distanceKm) || distanceKm <= 0) {
     distanceKm = haversineKm(input.pickup, input.dropoff);
@@ -114,7 +121,9 @@ export function buildConsumerBookingPriceParams(input: BuildConsumerBookingPrice
 }
 
 /** Exact query object sent to axios (for debugging / error UI). */
-export function consumerBookingPriceQueryRecord(params: ConsumerBookingPriceParams): Record<string, number | string> {
+export function consumerBookingPriceQueryRecord(
+  params: ConsumerBookingPriceParams,
+): Record<string, number | string> {
   return {
     distance: params.distanceMiles,
     duration: params.durationMinutes,
@@ -170,7 +179,10 @@ function parseMoneyString(v: unknown): number | undefined {
   if (typeof v !== 'string') return undefined;
   const t = v.trim();
   if (!t) return undefined;
-  const cleaned = t.replace(/£/g, '').replace(/,/g, '.').replace(/[^\d.]/g, '');
+  const cleaned = t
+    .replace(/£/g, '')
+    .replace(/,/g, '.')
+    .replace(/[^\d.]/g, '');
   if (!cleaned || cleaned === '.') return undefined;
   const n = parseFloat(cleaned);
   return Number.isFinite(n) ? n : undefined;
@@ -180,7 +192,10 @@ function asMoney(v: unknown): number | undefined {
   return asNumber(v) ?? parseMoneyString(v);
 }
 
-function firstDefinedNumber(obj: Record<string, unknown>, keys: string[]): number | undefined {
+function firstDefinedNumber(
+  obj: Record<string, unknown>,
+  keys: string[],
+): number | undefined {
   for (const k of keys) {
     const n = asMoney(obj[k]);
     if (n != null) return n;
@@ -192,7 +207,10 @@ function firstDefinedNumber(obj: Record<string, unknown>, keys: string[]): numbe
 function parsePriceRangeString(raw: string): { min?: number; max?: number } {
   const s = raw.trim();
   if (!s) return {};
-  const split = s.split(/\s*(?:–|-|—|to)\s*/i).map((x) => x.trim()).filter(Boolean);
+  const split = s
+    .split(/\s*(?:–|-|—|to)\s*/i)
+    .map((x) => x.trim())
+    .filter(Boolean);
   if (split.length >= 2) {
     const a = parseMoneyString(split[0]) ?? asNumber(split[0]);
     const b = parseMoneyString(split[1]) ?? asNumber(split[1]);
@@ -206,7 +224,10 @@ function parsePriceRangeString(raw: string): { min?: number; max?: number } {
 /**
  * Pulls min/max list prices from whatever shape the booking-price API returns.
  */
-function extractVehiclePrices(o: Record<string, unknown>): { min?: number; max?: number } {
+function extractVehiclePrices(o: Record<string, unknown>): {
+  min?: number;
+  max?: number;
+} {
   const minKeys = [
     'minPrice',
     'lowPrice',
@@ -251,7 +272,8 @@ function extractVehiclePrices(o: Record<string, unknown>): { min?: number; max?:
     minPrice ??= firstDefinedNumber(nested, minKeys);
     maxPrice ??= firstDefinedNumber(nested, maxKeys);
     if (minPrice == null && maxPrice == null) {
-      const single = asMoney(nested.total) ?? asMoney(nested.amount) ?? asMoney(nested.value);
+      const single =
+        asMoney(nested.total) ?? asMoney(nested.amount) ?? asMoney(nested.value);
       if (single != null) {
         minPrice = single;
         maxPrice = single;
@@ -271,7 +293,11 @@ function extractVehiclePrices(o: Record<string, unknown>): { min?: number; max?:
   }
 
   if (minPrice == null && maxPrice == null) {
-    const lone = asMoney(o.price) ?? asMoney(o.totalPrice) ?? asMoney(o.estimatedPrice) ?? asMoney(o.amount);
+    const lone =
+      asMoney(o.price) ??
+      asMoney(o.totalPrice) ??
+      asMoney(o.estimatedPrice) ??
+      asMoney(o.amount);
     if (lone != null) {
       minPrice = lone;
       maxPrice = lone;
@@ -340,10 +366,14 @@ function normalizeVehicle(raw: unknown, index: number): DeliveryVehicleDto | nul
       asString(o.vehicleSize),
     minPrice,
     maxPrice,
-    priceWithVat: priceWithVat != null && Number.isFinite(priceWithVat) ? priceWithVat : undefined,
-    loadCapacity: loadCapacity != null && Number.isFinite(loadCapacity) ? loadCapacity : undefined,
+    priceWithVat:
+      priceWithVat != null && Number.isFinite(priceWithVat) ? priceWithVat : undefined,
+    loadCapacity:
+      loadCapacity != null && Number.isFinite(loadCapacity) ? loadCapacity : undefined,
     surfaceAreaCapacity:
-      surfaceAreaCapacity != null && Number.isFinite(surfaceAreaCapacity) ? surfaceAreaCapacity : undefined,
+      surfaceAreaCapacity != null && Number.isFinite(surfaceAreaCapacity)
+        ? surfaceAreaCapacity
+        : undefined,
   };
 }
 

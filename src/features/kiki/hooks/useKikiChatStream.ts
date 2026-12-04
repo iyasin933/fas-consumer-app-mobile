@@ -58,7 +58,6 @@ function readCreateLoadResult(output: unknown): {
   };
 }
 
-
 /**
  * Persist the last user+assistant exchange to the backend session.
  * This is called after each successful AI response so chat history
@@ -113,9 +112,7 @@ async function persistExchangeToBackend(
 export function useKikiChatStream(activeConversationKey: string | null) {
   const abortRef = useRef<AbortController | null>(null);
   const streamConversationKeyRef = useRef<string | null>(null);
-  const previousConversationKeyRef = useRef<string | null>(
-    activeConversationKey,
-  );
+  const previousConversationKeyRef = useRef<string | null>(activeConversationKey);
 
   useEffect(() => {
     if (
@@ -138,25 +135,22 @@ export function useKikiChatStream(activeConversationKey: string | null) {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  const buildMessagePayload = useCallback(
-    (conversationKey: string, text: string) => {
-      const messages =
-        useKikiChatStore.getState().conversations[conversationKey]?.messages ?? [];
-      const uiMessages = [
-        ...messages.map((m) => ({
-          role: m.role === 'assistant' ? 'assistant' : 'user',
-          parts: [{ type: 'text', text: m.content }],
-        })),
-        { role: 'user', parts: [{ type: 'text', text }] },
-      ];
+  const buildMessagePayload = useCallback((conversationKey: string, text: string) => {
+    const messages =
+      useKikiChatStore.getState().conversations[conversationKey]?.messages ?? [];
+    const uiMessages = [
+      ...messages.map((m) => ({
+        role: m.role === 'assistant' ? 'assistant' : 'user',
+        parts: [{ type: 'text', text: m.content }],
+      })),
+      { role: 'user', parts: [{ type: 'text', text }] },
+    ];
 
-      return uiMessages as {
-        role: string;
-        parts: { type: string; text: string }[];
-      }[];
-    },
-    [],
-  );
+    return uiMessages as {
+      role: string;
+      parts: { type: string; text: string }[];
+    }[];
+  }, []);
 
   const send = useCallback(
     async (text: string, conversationKey: string, sessionId: string | null) => {
@@ -225,11 +219,13 @@ export function useKikiChatStream(activeConversationKey: string | null) {
                       error: result.error,
                       output: chunk.output,
                     });
-                    useKikiChatStore.getState().setStatus(
-                      conversationKey,
-                      'error',
-                      result.error ?? 'The booking was not created by the backend.',
-                    );
+                    useKikiChatStore
+                      .getState()
+                      .setStatus(
+                        conversationKey,
+                        'error',
+                        result.error ?? 'The booking was not created by the backend.',
+                      );
                   }
                 }
               }
@@ -250,8 +246,7 @@ export function useKikiChatStream(activeConversationKey: string | null) {
           }
         }
 
-        const conversation =
-          useKikiChatStore.getState().conversations[conversationKey];
+        const conversation = useKikiChatStore.getState().conversations[conversationKey];
         const latestAssistant = [...(conversation?.messages ?? [])]
           .reverse()
           .find((message) => message.role === 'assistant');
@@ -281,17 +276,17 @@ export function useKikiChatStream(activeConversationKey: string | null) {
               content:
                 'I could not verify that this booking was created. No load ID was returned by the create-load tool, so quote tracking was not started.',
             };
-            useKikiChatStore
-              .getState()
-              .setMessages(conversationKey, nextMessages);
+            useKikiChatStore.getState().setMessages(conversationKey, nextMessages);
           }
-          useKikiChatStore.getState().setStatus(
-            conversationKey,
-            'error',
-            createLoadWasCalled
-              ? 'The backend did not verify this booking.'
-              : 'Kiki did not call the create-load tool. No quote subscription was started.',
-          );
+          useKikiChatStore
+            .getState()
+            .setStatus(
+              conversationKey,
+              'error',
+              createLoadWasCalled
+                ? 'The backend did not verify this booking.'
+                : 'Kiki did not call the create-load tool. No quote subscription was started.',
+            );
           return;
         }
 
@@ -315,9 +310,7 @@ export function useKikiChatStream(activeConversationKey: string | null) {
           return;
         }
         const message = err instanceof Error ? err.message : 'Stream failed';
-        useKikiChatStore
-          .getState()
-          .setStatus(conversationKey, 'error', message);
+        useKikiChatStore.getState().setStatus(conversationKey, 'error', message);
       }
     },
     [buildMessagePayload],
@@ -325,12 +318,9 @@ export function useKikiChatStream(activeConversationKey: string | null) {
 
   const abort = useCallback(() => {
     abortRef.current?.abort();
-    const activeConversationKey =
-      useKikiChatStore.getState().activeConversationKey;
+    const activeConversationKey = useKikiChatStore.getState().activeConversationKey;
     if (activeConversationKey) {
-      useKikiChatStore
-        .getState()
-        .setStatus(activeConversationKey, 'idle');
+      useKikiChatStore.getState().setStatus(activeConversationKey, 'idle');
     }
   }, []);
 

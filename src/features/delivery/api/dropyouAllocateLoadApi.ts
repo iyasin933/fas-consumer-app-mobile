@@ -43,7 +43,9 @@ export async function allocateDropyouLoad(
     if (data && typeof data === 'object') {
       const envelope = data as Record<string, unknown>;
       const message =
-        typeof envelope.message === 'string' ? envelope.message : 'Assigning the carrier failed.';
+        typeof envelope.message === 'string'
+          ? envelope.message
+          : 'Assigning the carrier failed.';
       if (envelope.status === false) throw new Error(message);
     }
     return data;

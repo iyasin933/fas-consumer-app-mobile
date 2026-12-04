@@ -36,7 +36,10 @@ export function vehicleNameToAssetKey(vehicleName: string | undefined | null): s
   );
   for (const row of riders) {
     const labelNorm = normalize(row.label);
-    if (labelNorm && (n === labelNorm || n.includes(labelNorm) || labelNorm.includes(n))) {
+    if (
+      labelNorm &&
+      (n === labelNorm || n.includes(labelNorm) || labelNorm.includes(n))
+    ) {
       return row.assetKey;
     }
     const segments = row.label
@@ -63,7 +66,9 @@ export function vehicleNameToAssetKey(vehicleName: string | undefined | null): s
   return DEFAULT_KEY;
 }
 
-export function vehicleIconSource(vehicleName: string | undefined | null): ImageSourcePropType {
+export function vehicleIconSource(
+  vehicleName: string | undefined | null,
+): ImageSourcePropType {
   const key = vehicleNameToAssetKey(vehicleName);
   return transportIconSource(key) ?? transportIconSource(DEFAULT_KEY)!;
 }

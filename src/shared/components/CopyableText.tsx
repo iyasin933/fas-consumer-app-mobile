@@ -78,8 +78,7 @@ export const CopyableText = memo(function CopyableText({
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={
-        accessibilityLabel ??
-        (copied ? `Copied ${trimmed}` : `Copy ${trimmed}`)
+        accessibilityLabel ?? (copied ? `Copied ${trimmed}` : `Copy ${trimmed}`)
       }
     >
       <Text style={style} numberOfLines={numberOfLines}>

@@ -12,10 +12,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import Animated, {
-  SlideInLeft,
-  SlideOutLeft,
-} from 'react-native-reanimated';
+import Animated, { SlideInLeft, SlideOutLeft } from 'react-native-reanimated';
 
 import {
   useKikiSessions,
@@ -247,8 +244,7 @@ export function KikiSidebar({ visible, onClose, onNewChat }: Props) {
   const lastName = coerceStr(userRecord?.lastName);
   const email = coerceStr(userRecord?.email);
   const initials = firstName.slice(0, 2).toUpperCase() || 'U';
-  const displayName =
-    firstName || lastName ? `${firstName} ${lastName}`.trim() : 'User';
+  const displayName = firstName || lastName ? `${firstName} ${lastName}`.trim() : 'User';
 
   const handleSessionSelect = (sessionId: string) => {
     if (currentSessionId && currentSessionId !== sessionId) {
@@ -296,7 +292,11 @@ export function KikiSidebar({ visible, onClose, onNewChat }: Props) {
             onPress={() => navigation.goBack()}
             accessibilityLabel="Go back"
           >
-            <Ionicons name="arrow-back" size={narrow ? 20 : 22} color={colors.textPrimary} />
+            <Ionicons
+              name="arrow-back"
+              size={narrow ? 20 : 22}
+              color={colors.textPrimary}
+            />
           </Pressable>
           <Pressable onPress={onClose} accessibilityLabel="Close sidebar">
             <Ionicons name="close" size={narrow ? 20 : 22} color={colors.textPrimary} />
@@ -320,7 +320,11 @@ export function KikiSidebar({ visible, onClose, onNewChat }: Props) {
             accessibilityRole="button"
             accessibilityLabel="New chat"
           >
-            <Ionicons name="add-circle-outline" size={narrow ? 18 : 20} color={colors.onPrimary} />
+            <Ionicons
+              name="add-circle-outline"
+              size={narrow ? 18 : 20}
+              color={colors.onPrimary}
+            />
             <Text style={styles.newChatText}>New Chat</Text>
           </Pressable>
         )}
@@ -333,9 +337,7 @@ export function KikiSidebar({ visible, onClose, onNewChat }: Props) {
               color={colors.textSecondary}
               style={styles.emptyIcon}
             />
-            <Text style={styles.guestText}>
-              Sign in to view your chat history
-            </Text>
+            <Text style={styles.guestText}>Sign in to view your chat history</Text>
           </View>
         ) : isLoading ? (
           <View style={styles.emptyWrap}>
@@ -364,10 +366,7 @@ export function KikiSidebar({ visible, onClose, onNewChat }: Props) {
               const isActive = item.id === currentSessionId;
               return (
                 <Pressable
-                  style={[
-                    styles.sessionRow,
-                    isActive && styles.sessionRowActive,
-                  ]}
+                  style={[styles.sessionRow, isActive && styles.sessionRowActive]}
                   onPress={() => handleSessionSelect(item.id)}
                   onLongPress={() => handleDelete(item.id)}
                   accessibilityRole="button"
@@ -380,19 +379,13 @@ export function KikiSidebar({ visible, onClose, onNewChat }: Props) {
                   />
                   <View style={styles.sessionTextWrap}>
                     <Text
-                      style={[
-                        styles.sessionTitle,
-                        isActive && styles.sessionTitleActive,
-                      ]}
+                      style={[styles.sessionTitle, isActive && styles.sessionTitleActive]}
                       numberOfLines={1}
                     >
                       {truncate(item.title || 'New Chat')}
                     </Text>
                     <Text
-                      style={[
-                        styles.sessionDate,
-                        isActive && styles.sessionDateActive,
-                      ]}
+                      style={[styles.sessionDate, isActive && styles.sessionDateActive]}
                     >
                       {formatSessionDate(item.createdAt)}
                     </Text>

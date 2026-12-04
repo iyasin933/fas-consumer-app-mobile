@@ -73,8 +73,7 @@ export function ActiveTripCard({ trip, onPress, disabled }: Props) {
   );
   const accent = bookingAccent(colors, trip.statusLabel);
 
-  const displayId =
-    trip.publicLoadId || trip.loadId || trip.bookingId || trip.id;
+  const displayId = trip.publicLoadId || trip.loadId || trip.bookingId || trip.id;
 
   const handleCopy = useCallback(() => {
     const id = displayId.trim();
@@ -108,24 +107,24 @@ export function ActiveTripCard({ trip, onPress, disabled }: Props) {
       accessibilityLabel={`Open booking ${trip.loadId || trip.id}`}
       footer={
         <>
-      <View style={styles.statusRow}>
-        <StatusChip label={displayId} tone="neutral" />
-        <Pressable
-          style={styles.copyButton}
-          onPress={handleCopy}
-          hitSlop={8}
-          disabled={!displayId}
-          accessibilityRole="button"
-          accessibilityLabel={copied ? 'ID copied' : `Copy load ID ${displayId}`}
-        >
-          <Ionicons
-            name={copied ? 'checkmark' : 'copy-outline'}
-            size={15}
-            color={copied ? colors.primary : colors.textSecondary}
-          />
-        </Pressable>
-        <StatusChip label={trip.statusLabel} />
-      </View>
+          <View style={styles.statusRow}>
+            <StatusChip label={displayId} tone="neutral" />
+            <Pressable
+              style={styles.copyButton}
+              onPress={handleCopy}
+              hitSlop={8}
+              disabled={!displayId}
+              accessibilityRole="button"
+              accessibilityLabel={copied ? 'ID copied' : `Copy load ID ${displayId}`}
+            >
+              <Ionicons
+                name={copied ? 'checkmark' : 'copy-outline'}
+                size={15}
+                color={copied ? colors.primary : colors.textSecondary}
+              />
+            </Pressable>
+            <StatusChip label={trip.statusLabel} />
+          </View>
           <View style={styles.timeline}>
             <View
               style={styles.colRouteArt}

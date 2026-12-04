@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 
-import type { LoadQuoteRow, LoadQuoteSocketSource } from '@/features/delivery/socket/loadQuotesSocket.types';
+import type {
+  LoadQuoteRow,
+  LoadQuoteSocketSource,
+} from '@/features/delivery/socket/loadQuotesSocket.types';
 import { normalizeQuoteSocketPayload } from '@/features/delivery/socket/loadQuotesSocket.types';
 
 type State = {
@@ -19,7 +22,8 @@ type Actions = {
   reset: () => void;
 };
 
-const quoteKey = (q: Pick<LoadQuoteRow, 'loadId' | 'quoteId'>) => `${q.loadId}:${q.quoteId}`;
+const quoteKey = (q: Pick<LoadQuoteRow, 'loadId' | 'quoteId'>) =>
+  `${q.loadId}:${q.quoteId}`;
 
 export const useLoadQuotesStore = create<State & Actions>((set, get) => ({
   quotes: [],

@@ -42,13 +42,35 @@ export function DeliveryTabs({ value, onChange }: Props) {
 
   return (
     <View style={styles.row}>
-      <Tab label="Same Day Delivery" active={value === 'sameDay'} onPress={() => onChange('sameDay')} styles={styles} />
-      <Tab label="Scheduled Delivery" active={value === 'scheduled'} onPress={() => onChange('scheduled')} styles={styles} />
+      <Tab
+        label="Same Day Delivery"
+        active={value === 'sameDay'}
+        onPress={() => onChange('sameDay')}
+        styles={styles}
+      />
+      <Tab
+        label="Scheduled Delivery"
+        active={value === 'scheduled'}
+        onPress={() => onChange('scheduled')}
+        styles={styles}
+      />
     </View>
   );
 }
 
-function Tab({ label, active, onPress, styles }: { label: string; active: boolean; onPress: () => void; styles: ReturnType<typeof StyleSheet.create<{ row: any; tab: any; txt: any; underline: any }>> }) {
+function Tab({
+  label,
+  active,
+  onPress,
+  styles,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  styles: ReturnType<
+    typeof StyleSheet.create<{ row: any; tab: any; txt: any; underline: any }>
+  >;
+}) {
   const c = useMapColors();
   return (
     <Pressable
@@ -68,12 +90,7 @@ function Tab({ label, active, onPress, styles }: { label: string; active: boolea
       >
         {label}
       </Text>
-      <View
-        style={[
-          styles.underline,
-          active && { backgroundColor: c.brandGreen },
-        ]}
-      />
+      <View style={[styles.underline, active && { backgroundColor: c.brandGreen }]} />
     </Pressable>
   );
 }

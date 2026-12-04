@@ -84,8 +84,8 @@ export function KikiWelcomeView({ onStartChat }: Props) {
     <View style={styles.container}>
       <Text style={styles.greeting}>Hey there! I&apos;m Kiki 👋</Text>
       <Text style={styles.subtitle}>
-        Your personal DropYou assistant — track parcels, book deliveries, or
-        get instant support.
+        Your personal DropYou assistant — track parcels, book deliveries, or get instant
+        support.
       </Text>
 
       <View style={styles.inputWrap}>

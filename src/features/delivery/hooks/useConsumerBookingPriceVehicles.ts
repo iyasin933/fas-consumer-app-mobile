@@ -48,12 +48,12 @@ export function useConsumerBookingPriceVehicles() {
 
   const enabled = Boolean(
     authed &&
-      pickup?.address &&
-      dropoff?.address &&
-      Number.isFinite(pickup.lat) &&
-      Number.isFinite(pickup.lng) &&
-      Number.isFinite(dropoff.lat) &&
-      Number.isFinite(dropoff.lng),
+    pickup?.address &&
+    dropoff?.address &&
+    Number.isFinite(pickup.lat) &&
+    Number.isFinite(pickup.lng) &&
+    Number.isFinite(dropoff.lat) &&
+    Number.isFinite(dropoff.lng),
   );
 
   return useQuery({

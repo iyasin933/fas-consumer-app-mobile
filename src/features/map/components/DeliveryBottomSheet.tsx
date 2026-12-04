@@ -4,7 +4,10 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { DeliveryRowCard } from '@/features/map/components/DeliveryRowCard';
 import { DeliveryTabs } from '@/features/map/components/DeliveryTabs';
-import { getStopLabel, useDeliveryFormStore } from '@/features/map/store/deliveryFormStore';
+import {
+  getStopLabel,
+  useDeliveryFormStore,
+} from '@/features/map/store/deliveryFormStore';
 import { useMapColors } from '@/features/map/theme/useMapColors';
 import type { DeliveryStop, PlacesTarget } from '@/features/map/types';
 
@@ -70,7 +73,9 @@ export const DeliveryBottomSheet = forwardRef<DeliveryBottomSheetHandle, Props>(
     const rows = useDeliveryFormStore((s) => s.rows);
     const setTab = useDeliveryFormStore((s) => s.setTab);
     const removeStop = useDeliveryFormStore((s) => s.removeStop);
-    const toggleStopIsAlsoDropoff = useDeliveryFormStore((s) => s.toggleStopIsAlsoDropoff);
+    const toggleStopIsAlsoDropoff = useDeliveryFormStore(
+      (s) => s.toggleStopIsAlsoDropoff,
+    );
     const setWindow = useDeliveryFormStore((s) => s.setWindow);
     const setDateISO = useDeliveryFormStore((s) => s.setDateISO);
 
@@ -199,10 +204,7 @@ export const DeliveryBottomSheet = forwardRef<DeliveryBottomSheetHandle, Props>(
         enableContentPanningGesture={false}
         onChange={onChange}
         handleIndicatorStyle={[styles.handle, { backgroundColor: c.handle }]}
-        backgroundStyle={[
-          styles.bg,
-          { backgroundColor: c.surface },
-        ]}
+        backgroundStyle={[styles.bg, { backgroundColor: c.surface }]}
       >
         <View style={[styles.sheetBody, { backgroundColor: c.surface }]}>
           <View style={styles.stickyHeader}>
@@ -232,4 +234,3 @@ export const DeliveryBottomSheet = forwardRef<DeliveryBottomSheetHandle, Props>(
     );
   },
 );
-

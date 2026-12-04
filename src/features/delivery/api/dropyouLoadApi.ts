@@ -36,7 +36,8 @@ function parseCreateLoadResult(data: unknown): CreateDropyouLoadResult | null {
   const result = (data as Record<string, unknown>).result;
   if (!result || typeof result !== 'object') return null;
   const r = result as Record<string, unknown>;
-  const bookingId = typeof r.bookingId === 'string' && r.bookingId.trim() ? r.bookingId.trim() : null;
+  const bookingId =
+    typeof r.bookingId === 'string' && r.bookingId.trim() ? r.bookingId.trim() : null;
   const tegLoadId = pickScalarId(r.loadId) ?? pickScalarId(r.id);
   const loadId = tegLoadId ?? bookingId;
   if (!loadId) return null;
@@ -82,7 +83,9 @@ function pickUpstreamLoadErrorMessage(data: unknown): string | null {
   return typeof err === 'string' && err.trim() ? err.trim() : null;
 }
 
-export async function createDropyouLoad(body: DropyouLoadPayload): Promise<CreateDropyouLoadResult> {
+export async function createDropyouLoad(
+  body: DropyouLoadPayload,
+): Promise<CreateDropyouLoadResult> {
   if (__DEV__) {
     logJson('[createDropyouLoad] request payload (POST /dropyou/load)', body);
   }
@@ -92,7 +95,10 @@ export async function createDropyouLoad(body: DropyouLoadPayload): Promise<Creat
   if (parsed) {
     notifyLoadCreatedForQuotes(parsed.loadId);
     if (__DEV__) {
-      console.log('[createDropyouLoad] load created → subscribe quotes immediately for loadId=', parsed.loadId);
+      console.log(
+        '[createDropyouLoad] load created → subscribe quotes immediately for loadId=',
+        parsed.loadId,
+      );
     }
     return parsed;
   }
@@ -100,7 +106,10 @@ export async function createDropyouLoad(body: DropyouLoadPayload): Promise<Creat
   if (legacyId) {
     notifyLoadCreatedForQuotes(legacyId);
     if (__DEV__) {
-      console.log('[createDropyouLoad] load created (legacy parse) → subscribe quotes for loadId=', legacyId);
+      console.log(
+        '[createDropyouLoad] load created (legacy parse) → subscribe quotes for loadId=',
+        legacyId,
+      );
     }
     return { loadId: legacyId, bookingId: null };
   }

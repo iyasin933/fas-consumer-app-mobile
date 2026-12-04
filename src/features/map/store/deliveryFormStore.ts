@@ -1,7 +1,13 @@
 import { create } from 'zustand';
 
-import type { DeliveryStop, DeliveryTab, PlaceValue, TimeWindow } from '@/features/map/types';
+import type {
+  DeliveryStop,
+  DeliveryTab,
+  PlaceValue,
+  TimeWindow,
+} from '@/features/map/types';
 import { MAX_STOPS } from '@/features/map/types';
+import type { RoadRoute } from '@/features/map/utils/roadRoute';
 import {
   isScheduledPickupBeforeDropoffEnd,
   mergeStopDateTime,
@@ -57,6 +63,7 @@ type State = {
   routeDurationSec: number | null;
   /** Last route distance (metres) from Directions; null when unknown. */
   routeDistanceM: number | null;
+  roadRoute: RoadRoute | null;
 };
 
 type Actions = {
@@ -71,7 +78,11 @@ type Actions = {
   removeStop: (stopId: string) => void;
   reorder: (nextRows: DeliveryStop[]) => void;
   setToast: (msg: string | null) => void;
-  setRouteMetrics: (durationSec: number | null, distanceM: number | null) => void;
+  setRouteMetrics: (
+    durationSec: number | null,
+    distanceM: number | null,
+    roadRoute?: RoadRoute | null,
+  ) => void;
   syncPickupScheduleToNow: () => void;
 };
 
@@ -83,6 +94,7 @@ export const useDeliveryFormStore = create<State & Actions>((set, get) => ({
   toast: null,
   routeDurationSec: null,
   routeDistanceM: null,
+  roadRoute: null,
 
   setTab: (tab) => {
     // Switching tabs resets "form fields" but keeps any already-filled addresses
@@ -111,6 +123,7 @@ export const useDeliveryFormStore = create<State & Actions>((set, get) => ({
       toast: null,
       routeDurationSec: null,
       routeDistanceM: null,
+      roadRoute: null,
     }),
 
   setPlace: (rowId, place) =>
@@ -186,8 +199,8 @@ export const useDeliveryFormStore = create<State & Actions>((set, get) => ({
 
   setToast: (msg) => set({ toast: msg }),
 
-  setRouteMetrics: (durationSec, distanceM) =>
-    set({ routeDurationSec: durationSec, routeDistanceM: distanceM }),
+  setRouteMetrics: (durationSec, distanceM, roadRoute = null) =>
+    set({ routeDurationSec: durationSec, routeDistanceM: distanceM, roadRoute }),
 
   syncPickupScheduleToNow: () =>
     set((s) => {
@@ -203,7 +216,8 @@ export const useDeliveryFormStore = create<State & Actions>((set, get) => ({
 }));
 
 /** Selector helpers. */
-export const selectStopRows = (rows: DeliveryStop[]) => rows.filter((r) => r.kind === 'stop');
+export const selectStopRows = (rows: DeliveryStop[]) =>
+  rows.filter((r) => r.kind === 'stop');
 
 /** Index-based label (recomputed on every render after drag). */
 export function getStopLabel(rows: DeliveryStop[], row: DeliveryStop): string {
@@ -219,7 +233,8 @@ export function getStopLabel(rows: DeliveryStop[], row: DeliveryStop): string {
 export function scheduledPickupDropoffComplete(rows: DeliveryStop[]): boolean {
   const pickup = rows.find((r) => r.kind === 'pickup');
   const dropoff = rows.find((r) => r.kind === 'dropoff');
-  const rowOk = (r: DeliveryStop | undefined) => Boolean(r?.window?.fromISO && r?.dateISO);
+  const rowOk = (r: DeliveryStop | undefined) =>
+    Boolean(r?.window?.fromISO && r?.dateISO);
   return rowOk(pickup) && rowOk(dropoff);
 }
 

@@ -163,7 +163,9 @@ export function paymentIntentIdFromClientSecret(clientSecret: string): string {
  * the sheet succeeds (if your backend still expects this call).
  */
 export async function confirmPaymentIntentMobile(paymentIntentId: string): Promise<void> {
-  const { data } = await api.post<unknown>(`/payment/confirm/${paymentIntentId}?source=ios`);
+  const { data } = await api.post<unknown>(
+    `/payment/confirm/${paymentIntentId}?source=ios`,
+  );
   if (__DEV__) {
     try {
       console.log(
@@ -173,7 +175,10 @@ export async function confirmPaymentIntentMobile(paymentIntentId: string): Promi
           : String(data),
       );
     } catch {
-      console.log('[DeliveryPayment] POST /payment/confirm response (non-JSONable)', data);
+      console.log(
+        '[DeliveryPayment] POST /payment/confirm response (non-JSONable)',
+        data,
+      );
     }
   }
 }

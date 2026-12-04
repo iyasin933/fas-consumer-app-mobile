@@ -8,7 +8,12 @@ export type ApiClientError = {
 };
 
 export function isAxiosErrorLike(e: unknown): e is AxiosError<unknown> {
-  return typeof e === 'object' && e !== null && 'isAxiosError' in e && (e as AxiosError).isAxiosError === true;
+  return (
+    typeof e === 'object' &&
+    e !== null &&
+    'isAxiosError' in e &&
+    (e as AxiosError).isAxiosError === true
+  );
 }
 
 export function toApiClientError(e: unknown): ApiClientError {

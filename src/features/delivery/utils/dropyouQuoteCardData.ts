@@ -73,7 +73,10 @@ function pickNumber(o: Record<string, unknown>, keys: readonly string[]): number
   return null;
 }
 
-function pickBool(o: Record<string, unknown> | null, keys: readonly string[]): boolean | null {
+function pickBool(
+  o: Record<string, unknown> | null,
+  keys: readonly string[],
+): boolean | null {
   if (!o) return null;
   for (const key of keys) {
     if (o[key] != null) return bool(o[key]);
@@ -111,12 +114,17 @@ export function parseDropyouQuoteCardModel(
 ): DropyouQuoteCardModel | null {
   if (row.raw == null || typeof row.raw !== 'object') return null;
   const top = row.raw as Record<string, unknown>;
-  const quote = top.quote && typeof top.quote === 'object' ? (top.quote as Record<string, unknown>) : null;
+  const quote =
+    top.quote && typeof top.quote === 'object'
+      ? (top.quote as Record<string, unknown>)
+      : null;
   const payload = quote ?? top;
   const quoteOwner = asRecord(payload.quoteOwner) ?? asRecord(payload.quote_owner);
-  const priceComparison = asRecord(payload.priceComparison) ?? asRecord(payload.price_comparison);
+  const priceComparison =
+    asRecord(payload.priceComparison) ?? asRecord(payload.price_comparison);
 
-  const quoteId = pickString(payload, ['quoteId', 'quote_id']) ?? scalarString(row.quoteId);
+  const quoteId =
+    pickString(payload, ['quoteId', 'quote_id']) ?? scalarString(row.quoteId);
   if (!quoteId) return null;
 
   const loadId = pickString(payload, ['loadId', 'load_id']) ?? row.loadId;
@@ -136,19 +144,35 @@ export function parseDropyouQuoteCardModel(
     str(payload.carrier_name) ??
     'Carrier';
 
-  const createdOn = str(payload.createdOn) ?? str(payload.created_on) ?? str(payload.eventTime) ?? row.receivedAt;
+  const createdOn =
+    str(payload.createdOn) ??
+    str(payload.created_on) ??
+    str(payload.eventTime) ??
+    row.receivedAt;
   const status = str(payload.status) ?? 'POSTED';
   /** Match web: selectedDriver.quote.quoteOwner.id first, then flat quoteOwnerId. */
   const quoteOwnerId =
     pickString(quoteOwner ?? {}, ['id', 'uuid', 'userId', 'user_id']) ??
-    pickString(payload, ['quoteOwnerId', 'quote_owner_id', 'subcontractorId', 'subcontractor_id']);
+    pickString(payload, [
+      'quoteOwnerId',
+      'quote_owner_id',
+      'subcontractorId',
+      'subcontractor_id',
+    ]);
   const quoteOwnerPhone =
-    pickString(payload, ['quoteOwnerPhone', 'quote_owner_phone', 'driverPhoneNumber', 'driver_phone_number']) ??
-    pickString(quoteOwner ?? {}, ['phone', 'phoneNumber', 'phone_number']);
+    pickString(payload, [
+      'quoteOwnerPhone',
+      'quote_owner_phone',
+      'driverPhoneNumber',
+      'driver_phone_number',
+    ]) ?? pickString(quoteOwner ?? {}, ['phone', 'phoneNumber', 'phone_number']);
 
   const rawTotal = pickNumber(payload, ['totalPrice', 'total_price', 'total', 'amount']);
   const rawPrice = pickNumber(payload, ['price']);
-  const rawFinal = pickNumber(priceComparison ?? {}, ['finalQuotePrice', 'final_quote_price']);
+  const rawFinal = pickNumber(priceComparison ?? {}, [
+    'finalQuotePrice',
+    'final_quote_price',
+  ]);
   const currency = str(payload.currency) ?? 'GBP';
 
   const priceMajor =
@@ -169,7 +193,12 @@ export function parseDropyouQuoteCardModel(
     'originalPrice',
     'original_price',
   ]);
-  const quoteOriginalRate = pickNumber(payload, ['originalPrice', 'original_price', 'agreedRate', 'agreed_rate']);
+  const quoteOriginalRate = pickNumber(payload, [
+    'originalPrice',
+    'original_price',
+    'agreedRate',
+    'agreed_rate',
+  ]);
   const originalMajor = originalComparisonRaw != null ? originalComparisonRaw : null;
   const finalComparisonRaw = pickNumber(priceComparison ?? {}, [
     'finalQuotePrice',
@@ -184,7 +213,8 @@ export function parseDropyouQuoteCardModel(
       : finalPayloadRaw != null
         ? quoteAmountToMajor(finalPayloadRaw)
         : priceMajor;
-  const hasComparablePrices = originalMajor != null && originalMajor > 0 && finalMajor > 0;
+  const hasComparablePrices =
+    originalMajor != null && originalMajor > 0 && finalMajor > 0;
   const cheaperFlag =
     pickBool(priceComparison, ['isCheaper', 'is_cheaper']) ??
     pickBool(payload, ['isCheaper', 'is_cheaper']) ??
@@ -202,7 +232,13 @@ export function parseDropyouQuoteCardModel(
       'savingPercentage',
       'savings_percentage',
       'saving_percentage',
-    ]) ?? pickNumber(payload, ['savingsPercentage', 'savingPercentage', 'savings_percentage', 'saving_percentage']);
+    ]) ??
+    pickNumber(payload, [
+      'savingsPercentage',
+      'savingPercentage',
+      'savings_percentage',
+      'saving_percentage',
+    ]);
 
   let dealScore: number | null = null;
   let dealLabel: string | null = null;
@@ -231,8 +267,8 @@ export function parseDropyouQuoteCardModel(
     selectedVehiclePriceMajor != null && selectedVehiclePriceMajor > 0 && showDeal
       ? Math.round(Math.abs(selectedVehiclePriceMajor - priceMajor) * 100) / 100
       : hasComparablePrices && showDeal
-      ? Math.round(Math.abs(originalMajor - finalMajor) * 100) / 100
-      : savingsAmountMajor;
+        ? Math.round(Math.abs(originalMajor - finalMajor) * 100) / 100
+        : savingsAmountMajor;
 
   return {
     quoteId,
@@ -244,16 +280,21 @@ export function parseDropyouQuoteCardModel(
     price: priceMajor,
     currency,
     vehicleType,
-    savingsPercentage: savingsPct != null ? Math.min(999, Math.max(0, Math.round(savingsPct))) : null,
+    savingsPercentage:
+      savingsPct != null ? Math.min(999, Math.max(0, Math.round(savingsPct))) : null,
     isCheaper,
     isExpensive,
     showDeal,
     originalPrice: originalMajor,
-    savingsAmountMajor: savingsAmountMajor != null && savingsAmountMajor > 0 ? savingsAmountMajor : null,
+    savingsAmountMajor:
+      savingsAmountMajor != null && savingsAmountMajor > 0 ? savingsAmountMajor : null,
     dealScore,
     dealLabel,
     dealColor,
-    dealDeltaAmountMajor: dealDeltaAmountMajor != null && dealDeltaAmountMajor > 0 ? dealDeltaAmountMajor : null,
+    dealDeltaAmountMajor:
+      dealDeltaAmountMajor != null && dealDeltaAmountMajor > 0
+        ? dealDeltaAmountMajor
+        : null,
     dealDeltaDirection: isExpensive ? 'more' : isCheaper ? 'cheaper' : null,
     quoteOwnerId,
     quoteOwnerPhone,
@@ -297,7 +338,24 @@ export function formatMajorCurrency(amount: number, currency: string): string {
 
 /** Stripe / `DeliveryPayment` expect smallest unit (pence). `amount` is always major units after parsing. */
 export function majorToPence(amount: number, currency: string): number {
-  const zeroDecimal = new Set(['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF']);
+  const zeroDecimal = new Set([
+    'BIF',
+    'CLP',
+    'DJF',
+    'GNF',
+    'JPY',
+    'KMF',
+    'KRW',
+    'MGA',
+    'PYG',
+    'RWF',
+    'UGX',
+    'VND',
+    'VUV',
+    'XAF',
+    'XOF',
+    'XPF',
+  ]);
   if (zeroDecimal.has(currency.toUpperCase())) return Math.round(amount);
   return Math.round(amount * 100);
 }

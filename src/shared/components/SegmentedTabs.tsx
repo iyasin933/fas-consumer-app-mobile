@@ -103,7 +103,10 @@ export function SegmentedTabs<T extends string>({ value, options, onChange }: Pr
             </Text>
             {option.badge != null ? (
               <View style={[styles.badge, active && styles.badgeActive]}>
-                <Text style={[styles.badgeText, active && styles.badgeTextActive]} numberOfLines={1}>
+                <Text
+                  style={[styles.badgeText, active && styles.badgeTextActive]}
+                  numberOfLines={1}
+                >
                   {option.badge}
                 </Text>
               </View>

@@ -7,7 +7,10 @@ export const DROPOFF_BUFFER_MS = 60 * 60 * 1000;
  * Combine scheduled `dateISO` (calendar day) with `fromISO` (time-of-day from the time pill).
  * If either is missing, falls back to the other / now.
  */
-export function mergeStopDateTime(dateISO: string | undefined, fromISO: string | undefined): Date {
+export function mergeStopDateTime(
+  dateISO: string | undefined,
+  fromISO: string | undefined,
+): Date {
   const timeSrc = fromISO ? new Date(fromISO) : new Date();
   const d = new Date(timeSrc);
   if (dateISO) {
@@ -28,7 +31,12 @@ export function getScheduledPickupDropoffOrderError(
 ): string | null {
   const pickup = rows.find((r) => r.kind === 'pickup');
   const drop = rows.find((r) => r.kind === 'dropoff');
-  if (!pickup?.dateISO || !pickup.window?.fromISO || !drop?.dateISO || !drop.window?.fromISO) {
+  if (
+    !pickup?.dateISO ||
+    !pickup.window?.fromISO ||
+    !drop?.dateISO ||
+    !drop.window?.fromISO
+  ) {
     return null;
   }
   const pickupAt = mergeStopDateTime(pickup.dateISO, pickup.window.fromISO);
@@ -41,7 +49,10 @@ export function getScheduledPickupDropoffOrderError(
   return null;
 }
 
-export function isScheduledPickupBeforeDropoffEnd(rows: DeliveryStop[], tab: DeliveryTab): boolean {
+export function isScheduledPickupBeforeDropoffEnd(
+  rows: DeliveryStop[],
+  tab: DeliveryTab,
+): boolean {
   return getScheduledPickupDropoffOrderError(tab, rows) === null;
 }
 

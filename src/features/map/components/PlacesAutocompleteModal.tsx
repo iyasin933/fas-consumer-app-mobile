@@ -235,7 +235,9 @@ export function PlacesAutocompleteModal({
           keyboardDismissMode="on-drag"
           data={suggestions}
           keyExtractor={(s) => s.placeId}
-          ListHeaderComponent={<CurrentLocationRow onPress={handlePickCurrent} colors={c} styles={styles} />}
+          ListHeaderComponent={
+            <CurrentLocationRow onPress={handlePickCurrent} colors={c} styles={styles} />
+          }
           ItemSeparatorComponent={() => (
             <View style={[styles.sep, { backgroundColor: c.hairline }]} />
           )}
@@ -243,7 +245,9 @@ export function PlacesAutocompleteModal({
             loading ? (
               <PlacesSuggestionsSkeleton styles={styles} narrow={narrow} />
             ) : query.trim().length >= 2 ? (
-              <Text style={[styles.emptyText, { color: c.textSecondary }]}>No results</Text>
+              <Text style={[styles.emptyText, { color: c.textSecondary }]}>
+                No results
+              </Text>
             ) : null
           }
           renderItem={({ item }) => (
@@ -256,7 +260,10 @@ export function PlacesAutocompleteModal({
                 <Ionicons name="location-outline" size={20} color={c.textSecondary} />
               </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowPrimary, { color: c.textPrimary }]} numberOfLines={1}>
+                <Text
+                  style={[styles.rowPrimary, { color: c.textPrimary }]}
+                  numberOfLines={1}
+                >
                   {item.primaryText}
                 </Text>
                 {!!item.secondaryText && (
@@ -276,7 +283,13 @@ export function PlacesAutocompleteModal({
   );
 }
 
-function PlacesSuggestionsSkeleton({ styles, narrow }: { styles: Record<string, any>; narrow: boolean }) {
+function PlacesSuggestionsSkeleton({
+  styles,
+  narrow,
+}: {
+  styles: Record<string, any>;
+  narrow: boolean;
+}) {
   const sz = narrow ? 32 : 36;
   return (
     <View style={styles.skeletonList}>
@@ -313,7 +326,9 @@ function CurrentLocationRow({
         <Ionicons name="locate" size={18} color="#ffffff" />
       </View>
       <View style={styles.rowText}>
-        <Text style={[styles.rowPrimary, { color: c.brandGreen }]}>Use current location</Text>
+        <Text style={[styles.rowPrimary, { color: c.brandGreen }]}>
+          Use current location
+        </Text>
         <Text style={[styles.rowSecondary, { color: c.textSecondary }]}>
           We&apos;ll pin your GPS spot
         </Text>
