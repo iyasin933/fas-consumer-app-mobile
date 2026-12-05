@@ -43,11 +43,15 @@
       "autoIncrement": true,
       "channel": "production",
       "ios": {
-        "image": "latest"
+        "image": "macos-sequoia-15.6-xcode-26.0"
       }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6767282147"
+      }
+    }
   }
 }
