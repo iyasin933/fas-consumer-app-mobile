@@ -12,12 +12,6 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 
 import { LiquidTabBarLayer } from '@/features/home/components/LiquidTabBarLayer';
 import { usePendingBookingsCount } from '@/features/bookings/hooks/usePendingBookingsCount';
@@ -132,19 +126,15 @@ function createStyles(colors: ThemeColors, metrics: TabBarMetrics) {
       left: 0,
       right: 0,
       bottom: 0,
+      paddingTop: -metrics.fabTop,
       backgroundColor: 'transparent',
       overflow: 'visible',
       zIndex: TAB_BAR_LAYER,
       elevation: 64,
     },
-    fabTouchPad: {
-      position: 'absolute',
-      top: metrics.fabTop - 10,
-      width: metrics.fabSize + 20,
-      height: metrics.fabSize + 20,
-      borderRadius: (metrics.fabSize + 20) / 2,
-      zIndex: 3,
-      elevation: 11,
+    mapWrap: {
+      // Reserve space for the floating Map button above the bar and below the booking controls.
+      position: 'relative',
     },
     /**
      * The bar itself.  overflow:visible lets the FAB escape the clipping rect.
@@ -275,52 +265,37 @@ export function HomeBottomNavigation({ state, navigation, insets }: BottomTabBar
   const pendingBookingsCount = usePendingBookingsCount();
   const pendingBadgeLabel =
     pendingBookingsCount > 99 ? '99+' : String(pendingBookingsCount);
-  const shouldHideForMapFlow = state.routes[state.index]?.name === 'Map';
-  const logicalTabBarHeight = metrics.barHeight + insets.bottom;
+  const activeRoute = state.routes[state.index];
+  const activeRouteKey = activeRoute?.key;
+  const isMapActive = activeRoute?.name === 'Map';
+  const logicalTabBarHeight =
+    metrics.barHeight + insets.bottom + (isMapActive ? -metrics.fabTop : 0);
   const contentWidth = Math.max(1, width - insets.left - insets.right);
   const fabLeft = insets.left + contentWidth / 2 - metrics.fabRadius;
-  const visibility = useSharedValue(shouldHideForMapFlow ? 0 : 1);
-
   useEffect(() => {
-    visibility.value = withTiming(shouldHideForMapFlow ? 0 : 1, {
-      duration: 240,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [shouldHideForMapFlow, visibility]);
-
-  useEffect(() => {
-    tabBarOnHeightChange?.(shouldHideForMapFlow ? 0 : logicalTabBarHeight);
-  }, [logicalTabBarHeight, shouldHideForMapFlow, tabBarOnHeightChange]);
-
-  const animatedWrapStyle = useAnimatedStyle(() => ({
-    height: visibility.value * logicalTabBarHeight,
-    opacity: visibility.value,
-    transform: [{ translateY: (1 - visibility.value) * (logicalTabBarHeight + 18) }],
-  }));
+    tabBarOnHeightChange?.(logicalTabBarHeight);
+  }, [logicalTabBarHeight, tabBarOnHeightChange]);
 
   const handleTabPress = useCallback(
-    (routeKey: string, routeName: string) => {
-      debugLog('BottomNav', `tab: ${routeName}`);
+    (route: BottomTabBarProps['state']['routes'][number]) => {
+      debugLog('BottomNav', `tab: ${route.name}`);
       const e = navigation.emit({
         type: 'tabPress',
-        target: routeKey,
+        target: route.key,
         canPreventDefault: true,
       });
-      if (!e.defaultPrevented) {
-        navigation.navigate(routeName);
+      if (route.key !== activeRouteKey && !e.defaultPrevented) {
+        navigation.navigate(route.name, route.params);
       }
     },
-    [navigation],
+    [activeRouteKey, navigation],
   );
 
   const centerRoute = state.routes[CENTER_IDX];
   const isCenterActive = state.index === CENTER_IDX;
 
   return (
-    <Animated.View
-      pointerEvents={shouldHideForMapFlow ? 'none' : 'box-none'}
-      style={[styles.wrap, animatedWrapStyle]}
-    >
+    <View pointerEvents="box-none" style={[styles.wrap, isMapActive && styles.mapWrap]}>
       {/* ── Main bar ────────────────────────────────────────────────────── */}
       <View style={styles.bar}>
         {/* White notch-shaped background */}
@@ -351,7 +326,7 @@ export function HomeBottomNavigation({ state, navigation, insets }: BottomTabBar
               <Pressable
                 key={route.key}
                 style={styles.tabCell}
-                onPress={() => handleTabPress(route.key, route.name)}
+                onPress={() => handleTabPress(route)}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
@@ -396,7 +371,7 @@ export function HomeBottomNavigation({ state, navigation, insets }: BottomTabBar
               <Pressable
                 key={route.key}
                 style={styles.tabCell}
-                onPress={() => handleTabPress(route.key, route.name)}
+                onPress={() => handleTabPress(route)}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
@@ -431,13 +406,6 @@ export function HomeBottomNavigation({ state, navigation, insets }: BottomTabBar
 
         {/* ── Floating Map button ─────────────────────────────────────── */}
         <Pressable
-          style={[styles.fabTouchPad, { left: fabLeft - 10 }]}
-          onPress={() => handleTabPress(centerRoute.key, centerRoute.name)}
-          accessibilityRole="button"
-          accessibilityState={{ selected: isCenterActive }}
-          accessibilityLabel={TAB_META[CENTER_IDX].label}
-        />
-        <Pressable
           style={[
             styles.fab,
             {
@@ -445,7 +413,7 @@ export function HomeBottomNavigation({ state, navigation, insets }: BottomTabBar
               backgroundColor: isCenterActive ? colors.primaryPressed : colors.primary,
             },
           ]}
-          onPress={() => handleTabPress(centerRoute.key, centerRoute.name)}
+          onPress={() => handleTabPress(centerRoute)}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           accessibilityRole="button"
           accessibilityState={{ selected: isCenterActive }}
@@ -466,6 +434,6 @@ export function HomeBottomNavigation({ state, navigation, insets }: BottomTabBar
           style={[styles.safeAreaFill, { height: insets.bottom }]}
         />
       )}
-    </Animated.View>
+    </View>
   );
 }

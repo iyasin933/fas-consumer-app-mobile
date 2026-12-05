@@ -1,5 +1,6 @@
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useIsFocused, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Platform,
@@ -8,15 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeOut,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { useDeliveryOrderDraftStore } from '@/features/delivery/store/deliveryOrderDraftStore';
 
@@ -198,7 +191,7 @@ function splitRecipientPhone(full: string | undefined): {
 export function MapScreen() {
   const navigation = useNavigation<MapTabScreenNavigationProp>();
   const route = useRoute<MapRoute>();
-  const insets = useSafeAreaInsets();
+  const tabBarHeight = useBottomTabBarHeight();
   const c = useMapColors();
 
   const rows = useDeliveryFormStore((s) => s.rows);
@@ -216,17 +209,21 @@ export function MapScreen() {
   const setToast = useDeliveryFormStore((s) => s.setToast);
   const addStop = useDeliveryFormStore((s) => s.addStop);
 
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const narrow = width < 380;
 
   const actionFooterHorizontalPadding = narrow ? 12 : 16;
   const actionFooterTopPadding = narrow ? 8 : 10;
-  const actionFooterMinBottomPadding = narrow ? 10 : 12;
+  const actionFooterBottomPadding = narrow ? 10 : 12;
   const actionFooterButtonHeight = narrow ? 44 : 52;
   const actionFooterToastGap = narrow ? 16 : 24;
-  const routeFitTopPadding = narrow ? 100 : 118;
+  const mapHeight = Math.max(0, height - tabBarHeight);
+  const routeFitTopPadding = Math.min(narrow ? 100 : 118, mapHeight / 4);
   const routeFitSidePadding = narrow ? 40 : 56;
-  const routeFitBottomPadding = narrow ? 380 : 420;
+  const routeFitBottomPadding = Math.min(
+    narrow ? 380 : 420,
+    Math.max(0, mapHeight - routeFitTopPadding - (narrow ? 110 : 140)),
+  );
 
   const { coords, refresh } = useCurrentLocation(true);
   const isFocused = useIsFocused();
@@ -234,6 +231,14 @@ export function MapScreen() {
   const { fetchEta } = useDirectionsEta();
 
   const mapRef = useRef<MapLayerHandle | null>(null);
+  const fitRouteAfterDirections = useEffectEvent((coordinates: LatLng[]) => {
+    mapRef.current?.fitRoute(coordinates, {
+      top: routeFitTopPadding,
+      right: routeFitSidePadding,
+      bottom: routeFitBottomPadding,
+      left: routeFitSidePadding,
+    });
+  });
   const sheetRef = useRef<DeliveryBottomSheetHandle | null>(null);
   const initialSnapIndex = route.params?.initialSnapIndex ?? 1;
 
@@ -303,8 +308,6 @@ export function MapScreen() {
   // or route changes clear the guard via `etaDepsKey`.
   const pickupRow = rows.find((r) => r.kind === 'pickup');
   const dropoffRow = rows.find((r) => r.kind === 'dropoff');
-  const bottomNavInset = 0;
-  const actionFooterBottomPadding = Math.max(insets.bottom, actionFooterMinBottomPadding);
   const actionFooterReservedHeight =
     actionFooterTopPadding + actionFooterButtonHeight + actionFooterBottomPadding;
   const proceedEnabled = canProceed(rows, tab);
@@ -316,7 +319,6 @@ export function MapScreen() {
       ? `${formatRouteDistance(routeDistanceM)} • ${formatRouteDuration(routeDurationSec)}`
       : null;
   const stopCount = rows.filter((r) => r.kind === 'stop').length;
-  const footerBottom = useSharedValue(bottomNavInset);
   const pickupKey = pickupRow?.place
     ? `${pickupRow.place.lat},${pickupRow.place.lng}`
     : '';
@@ -334,17 +336,6 @@ export function MapScreen() {
   useEffect(() => {
     dropoffScheduleUserEditedRef.current = false;
   }, [etaDepsKey]);
-
-  useEffect(() => {
-    footerBottom.value = withTiming(bottomNavInset, {
-      duration: 240,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [bottomNavInset, footerBottom]);
-
-  const actionFooterStyle = useAnimatedStyle(() => ({
-    bottom: footerBottom.value,
-  }));
 
   useEffect(() => {
     if (!pickupRow?.place || !dropoffRow?.place) {
@@ -410,12 +401,7 @@ export function MapScreen() {
         eta?.routeCoords && eta.routeCoords.length >= 2
           ? eta.routeCoords
           : [origin, ...waypoints, destination];
-      mapRef.current?.fitRoute(routeFrame, {
-        top: routeFitTopPadding,
-        right: routeFitSidePadding,
-        bottom: routeFitBottomPadding + insets.bottom,
-        left: routeFitSidePadding,
-      });
+      fitRouteAfterDirections(routeFrame);
 
       if (dropoffScheduleUserEditedRef.current) return;
 
@@ -469,7 +455,7 @@ export function MapScreen() {
     };
     // `pickupKey` / `dropoffKey` / `stopsKey` are intentional stable dep keys.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pickupKey, dropoffKey, stopsKey, pickupFromISO, pickupDateISO, tab, insets.bottom]);
+  }, [pickupKey, dropoffKey, stopsKey, pickupFromISO, pickupDateISO, tab]);
 
   const onDropoffScheduleEdited = useCallback(() => {
     dropoffScheduleUserEditedRef.current = true;
@@ -480,7 +466,7 @@ export function MapScreen() {
       mapRef.current?.fitRoute(routeCoords, {
         top: routeFitTopPadding,
         right: routeFitSidePadding,
-        bottom: routeFitBottomPadding + insets.bottom,
+        bottom: routeFitBottomPadding,
         left: routeFitSidePadding,
       });
       return;
@@ -499,7 +485,6 @@ export function MapScreen() {
   }, [
     coords,
     dropoffRow?.place,
-    insets.bottom,
     pickupRow?.place,
     routeCoords,
     routeFitTopPadding,
@@ -711,11 +696,12 @@ export function MapScreen() {
           position: 'absolute',
           left: 0,
           right: 0,
+          bottom: 0,
           zIndex: 30,
           elevation: 30,
           paddingHorizontal: actionFooterHorizontalPadding,
           paddingTop: actionFooterTopPadding,
-          paddingBottom: actionFooterMinBottomPadding,
+          paddingBottom: actionFooterBottomPadding,
           borderTopWidth: StyleSheet.hairlineWidth,
           ...Platform.select({
             ios: {
@@ -753,7 +739,7 @@ export function MapScreen() {
       narrow,
       actionFooterHorizontalPadding,
       actionFooterTopPadding,
-      actionFooterMinBottomPadding,
+      actionFooterBottomPadding,
     ],
   );
 
@@ -775,6 +761,7 @@ export function MapScreen() {
         <FloatingMapButtons
           onBack={() => {
             if (navigation.canGoBack()) navigation.goBack();
+            else navigation.navigate('HomeMain');
           }}
           onMenu={() => setSummaryOpen(true)}
         />
@@ -801,15 +788,13 @@ export function MapScreen() {
           onDropoffScheduleEdited={onDropoffScheduleEdited}
         />
 
-        <Animated.View
+        <View
           style={[
             styles.actionFooter,
             {
               backgroundColor: c.surface,
               borderTopColor: c.hairline,
-              paddingBottom: actionFooterBottomPadding,
             },
-            actionFooterStyle,
           ]}
         >
           <View style={styles.footerActionsRow}>
@@ -828,7 +813,7 @@ export function MapScreen() {
               />
             </View>
           </View>
-        </Animated.View>
+        </View>
 
         {toast && (
           <Animated.View
@@ -838,8 +823,7 @@ export function MapScreen() {
               styles.toast,
               {
                 backgroundColor: c.toastBg,
-                bottom:
-                  bottomNavInset + actionFooterReservedHeight + actionFooterToastGap,
+                bottom: actionFooterReservedHeight + actionFooterToastGap,
               },
             ]}
             pointerEvents="none"

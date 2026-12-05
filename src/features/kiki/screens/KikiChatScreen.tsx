@@ -63,9 +63,6 @@ function createStyles(colors: ThemeColors, narrow: boolean) {
       paddingVertical: narrow ? spacing.xs : spacing.sm,
       gap: narrow ? spacing.xs : spacing.sm,
     },
-    headerLeft: {
-      width: narrow ? 44 : 48,
-    },
     headerLogo: {
       width: narrow ? 160 : 200,
       height: narrow ? 50 : 63,
@@ -758,10 +755,14 @@ export function KikiChatScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.iconBtn}
-          onPress={() => setSidebarVisible(true)}
-          accessibilityLabel="Open chat history"
+          onPress={() => {
+            if (navigation.canGoBack()) navigation.goBack();
+            else navigation.navigate('MainTabs', { screen: 'HomeMain' });
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
         >
-          <Ionicons name="menu" size={narrow ? 20 : 22} color={colors.textPrimary} />
+          <Ionicons name="chevron-back" size={narrow ? 20 : 22} color={colors.textPrimary} />
         </Pressable>
         <View style={styles.headerCenter}>
           <Image
@@ -771,7 +772,14 @@ export function KikiChatScreen() {
             accessibilityLabel="Kiki — Your Booking Agent"
           />
         </View>
-        <View style={styles.headerLeft} />
+        <Pressable
+          style={styles.iconBtn}
+          onPress={() => setSidebarVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Open chat history"
+        >
+          <Ionicons name="menu" size={narrow ? 20 : 22} color={colors.textPrimary} />
+        </Pressable>
       </View>
 
       {/* Welcome, Guest prompt, or Chat */}
