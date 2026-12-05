@@ -162,7 +162,7 @@ export function MapDeliverySummary({
 function createStyles(colors: MapColors, narrow: boolean) {
   const padding = narrow ? spacing.md : spacing.lg;
   return StyleSheet.create({
-    overlay: { ...StyleSheet.absoluteFillObject, zIndex: 2147483000, elevation: 64 },
+    overlay: { ...StyleSheet.absoluteFill, zIndex: 2147483000, elevation: 64 },
     safe: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
     sheet: {
       width: '100%',

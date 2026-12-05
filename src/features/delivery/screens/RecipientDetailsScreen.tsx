@@ -208,7 +208,7 @@ export function RecipientDetailsScreen() {
          * touches work above native layers (e.g. map bottom sheet / stack compositing).
          */
         overlayHost: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           zIndex: 2_147_483_000,
           ...Platform.select({
             android: { elevation: 64 },

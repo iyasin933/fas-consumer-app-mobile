@@ -688,7 +688,7 @@ export function DeliveryTrackingScreen({ route }: Props) {
     return StyleSheet.create({
       safe: { flex: 1, backgroundColor: colors.background },
         mapWrap: { flex: 1, backgroundColor: colors.background },
-      map: { ...StyleSheet.absoluteFillObject },
+      map: { ...StyleSheet.absoluteFill },
       mapActions: {
         position: 'absolute',
         right: spacing.md,

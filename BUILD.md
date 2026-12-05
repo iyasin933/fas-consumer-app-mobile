@@ -92,6 +92,9 @@ npx eas-cli@latest build -p ios --profile preview
 
 ## 5. Production build
 
+Use Node.js 22.13 or newer on the Node 22 LTS line for Expo SDK 58.
+The production iOS profile uses Xcode 27.2 to build with the iOS 27 SDK.
+
 Run checks first:
 
 ```bash

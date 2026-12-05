@@ -23,9 +23,6 @@ module.exports = () => {
       )}`
     : '';
 
-  const iosConfig = iosKey ? { googleMapsApiKey: iosKey } : undefined;
-  const androidConfig = androidKey ? { googleMaps: { apiKey: androidKey } } : undefined;
-
   return {
     expo: {
       owner: 'immi911',
@@ -36,7 +33,6 @@ module.exports = () => {
       orientation: 'portrait',
       icon: './assets/images/D-app-logo.png',
       userInterfaceStyle: 'automatic',
-      newArchEnabled: true,
       splash: {
         image: './assets/images/D-app-logo.png',
         resizeMode: 'contain',
@@ -59,7 +55,6 @@ module.exports = () => {
           // export-compliance wizard when submitting to App Store Connect).
           ITSAppUsesNonExemptEncryption: false,
         },
-        ...(iosConfig ? { config: iosConfig } : {}),
       },
       android: {
         package: 'com.dropyou.app',
@@ -67,15 +62,20 @@ module.exports = () => {
           foregroundImage: './assets/images/D-app-logo.png',
           backgroundColor: '#ffffff',
         },
-        edgeToEdgeEnabled: true,
         predictiveBackGestureEnabled: false,
         permissions: ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'],
-        ...(androidConfig ? { config: androidConfig } : {}),
       },
       web: {
         favicon: './assets/favicon.png',
       },
       plugins: [
+        [
+          'react-native-maps',
+          {
+            iosGoogleMapsApiKey: iosKey || undefined,
+            androidGoogleMapsApiKey: androidKey || undefined,
+          },
+        ],
         'expo-apple-authentication',
         'expo-web-browser',
         'expo-secure-store',
@@ -107,7 +107,7 @@ module.exports = () => {
         url: 'https://u.expo.dev/f8fabd19-7d45-40cf-9162-ebfa7131500c',
       },
       runtimeVersion: {
-        policy: 'appVersion',
+        policy: 'fingerprint',
       },
     },
   };

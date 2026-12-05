@@ -809,7 +809,7 @@ export function KikiChatScreen() {
                   <ActivityIndicator size="small" color={colors.primary} />
                   <Text style={styles.findingText}>Loading conversation...</Text>
                 </View>
-              ) : null
+              ) : undefined
             }
           />
           {sortedQuotes.length > 0 ? (

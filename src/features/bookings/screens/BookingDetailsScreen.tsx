@@ -381,7 +381,7 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.border,
     },
     map: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
     },
     mapActions: {
       position: 'absolute',

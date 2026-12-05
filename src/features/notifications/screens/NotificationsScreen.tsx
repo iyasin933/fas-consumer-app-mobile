@@ -538,7 +538,7 @@ export function NotificationsScreen() {
               />
               <QuoteListHeader />
             </View>
-          ) : null
+          ) : undefined
         }
         stickyHeaderIndices={quoteItems.length > 0 ? [0] : []}
         contentContainerStyle={[
@@ -585,7 +585,7 @@ export function NotificationsScreen() {
             <View style={styles.footer}>
               <QuoteSkeletonCards />
             </View>
-          ) : null
+          ) : undefined
         }
         showsVerticalScrollIndicator={false}
       />

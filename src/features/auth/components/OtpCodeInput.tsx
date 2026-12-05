@@ -1,9 +1,9 @@
 import { createRef, useMemo, useRef } from 'react';
 import {
-  NativeSyntheticEvent,
   StyleSheet,
   TextInput,
-  TextInputKeyPressEventData,
+  type TextInputInstance,
+  type TextInputKeyPressEvent,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -59,7 +59,9 @@ export function OtpCodeInput({
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const refs = useRef(Array.from({ length }, () => createRef<TextInput>())).current;
+  const refs = useRef(
+    Array.from({ length }, () => createRef<TextInputInstance>()),
+  ).current;
   const digits = value.padEnd(length).slice(0, length).split('');
   const boxSize = Math.min(
     58,
@@ -81,10 +83,7 @@ export function OtpCodeInput({
     if (numeric && index < length - 1) refs[index + 1]?.current?.focus();
   };
 
-  const onKeyPress = (
-    index: number,
-    event: NativeSyntheticEvent<TextInputKeyPressEventData>,
-  ) => {
+  const onKeyPress = (index: number, event: TextInputKeyPressEvent) => {
     if (event.nativeEvent.key !== 'Backspace' || digits[index].trim()) return;
     if (index > 0) refs[index - 1]?.current?.focus();
   };

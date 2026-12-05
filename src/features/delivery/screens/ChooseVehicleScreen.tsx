@@ -232,7 +232,7 @@ export function ChooseVehicleScreen() {
           }),
         },
         errOverlayHost: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           zIndex: 2147483000,
           ...Platform.select({
             android: { elevation: 64 },
@@ -285,13 +285,13 @@ export function ChooseVehicleScreen() {
           paddingBottom: spacing.xl * 3,
         },
         guestOverlay: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           justifyContent: 'center',
           paddingHorizontal: spacing.lg,
           paddingVertical: spacing.xl,
         },
         guestScrim: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           backgroundColor: colors.background + '99',
         },
       }),
@@ -582,7 +582,9 @@ export function ChooseVehicleScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={() => refetch()}
+            onRefresh={async () => {
+              await refetch();
+            }}
             tintColor={colors.primary}
           />
         }

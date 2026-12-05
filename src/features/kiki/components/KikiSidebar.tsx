@@ -36,7 +36,7 @@ type Props = {
 function createStyles(colors: ThemeColors, narrow: boolean) {
   return StyleSheet.create({
     overlay: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: 'rgba(0,0,0,0.3)',
       zIndex: 10,
     },

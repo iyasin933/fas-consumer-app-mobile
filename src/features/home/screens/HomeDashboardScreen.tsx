@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TurboModuleRegistry, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type ViewShot from 'react-native-view-shot';
+import type { ViewShotRef } from 'react-native-view-shot';
 
 import { ActiveJobsBanner } from '@/features/home/components/ActiveJobsBanner';
 import { HomeSupportFab } from '@/features/home/components/HomeSupportFab';
@@ -34,7 +35,7 @@ function FeedbackCaptureFrame({
   captureRef,
   children,
 }: {
-  captureRef: Ref<ViewShot>;
+  captureRef: Ref<ViewShotRef>;
   children: ReactNode;
 }) {
   if (!FeedbackCaptureView) return <View style={styles.root}>{children}</View>;
@@ -65,7 +66,7 @@ export function HomeDashboardScreen() {
   const [whereToOpen, setWhereToOpen] = useState(false);
   const [resolving, setResolving] = useState(false);
   const inFlightRef = useRef(false);
-  const feedbackShotRef = useRef<ViewShot>(null);
+  const feedbackShotRef = useRef<ViewShotRef>(null);
 
   const openFeedback = useCallback(async () => {
     let captureUri: string | null = null;

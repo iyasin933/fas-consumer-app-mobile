@@ -74,7 +74,7 @@ export function DatePickerModal({
     () =>
       StyleSheet.create({
         overlayHost: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           zIndex: 2147483000,
           ...Platform.select({
             android: { elevation: 64 },
@@ -83,7 +83,7 @@ export function DatePickerModal({
         },
         ghRoot: { flex: 1 },
         backdropFill: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
         },
         sheetWrap: {
           flex: 1,

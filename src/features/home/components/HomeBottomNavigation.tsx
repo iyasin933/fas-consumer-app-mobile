@@ -168,7 +168,7 @@ function createStyles(colors: ThemeColors, metrics: TabBarMetrics) {
      * A centerSpacer at index 2 reserves space for the FAB.
      */
     tabRow: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       flexDirection: 'row',
       alignItems: 'center',
       zIndex: 2,

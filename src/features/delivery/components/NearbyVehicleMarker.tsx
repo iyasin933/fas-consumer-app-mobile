@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Easing, Platform, type Animated } from 'react-native';
-import { AnimatedRegion, Marker, MarkerAnimated, type MapMarker } from 'react-native-maps';
+import { Animated, Easing, Platform } from 'react-native';
+import { Marker, type MapMarker } from 'react-native-maps';
 
 import type { IllustrativeVehicle } from '@/features/delivery/utils/illustrativeVehicles';
 import { VEHICLE_PIN_IMAGE } from '@/features/map/components/MapMarker';
 
 const ANCHOR = { x: 0.5, y: 0.5 };
-const delta = { latitudeDelta: 0, longitudeDelta: 0 };
+const AnimatedMarker = Animated.createAnimatedComponent(Marker);
 
 export function NearbyVehicleMarker({
   vehicle,
@@ -18,7 +18,13 @@ export function NearbyVehicleMarker({
   const marker = useRef<MapMarker>(null);
   const step = useRef(0);
   const [heading, setHeading] = useState(vehicle.path[0].heading);
-  const [position] = useState(() => new AnimatedRegion(vehicle.path[0].coordinate));
+  const [position] = useState(() => {
+    const { latitude, longitude } = vehicle.path[0].coordinate;
+    return {
+      latitude: new Animated.Value(latitude),
+      longitude: new Animated.Value(longitude),
+    };
+  });
 
   useEffect(() => {
     if (!active) return;
@@ -35,16 +41,22 @@ export function NearbyVehicleMarker({
         setHeading(current.heading);
         marker.current?.animateMarkerToCoordinate(destination, vehicle.stepDurationMs);
       } else {
-        animation = position.timing({
-          ...destination,
-          ...delta,
-          // AnimatedRegion uses the coordinate fields as its individual target values.
-          toValue: 0,
+        const animationConfig = {
           duration: vehicle.stepDurationMs,
           easing: Easing.linear,
           useNativeDriver: false,
           isInteraction: false,
-        });
+        };
+        animation = Animated.parallel([
+          Animated.timing(position.latitude, {
+            ...animationConfig,
+            toValue: destination.latitude,
+          }),
+          Animated.timing(position.longitude, {
+            ...animationConfig,
+            toValue: destination.longitude,
+          }),
+        ]);
         animation.start();
       }
       timer = setTimeout(advance, vehicle.stepDurationMs);
@@ -72,7 +84,7 @@ export function NearbyVehicleMarker({
   }
 
   return (
-    <MarkerAnimated
+    <AnimatedMarker
       coordinate={position}
       image={VEHICLE_PIN_IMAGE}
       anchor={ANCHOR}

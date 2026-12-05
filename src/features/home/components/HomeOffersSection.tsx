@@ -3,6 +3,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -153,7 +154,7 @@ export function HomeOffersSection() {
   const styles = useMemo(() => createStyles(colors, width), [colors, width]);
   const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
   const offerSnapInterval = getOfferWidth(width) + spacing.sm;
-  const offerScrollRef = useRef<ScrollView | null>(null);
+  const offerScrollRef = useRef<ScrollViewInstance>(null);
   const offerIndexRef = useRef(0);
   const offerDraggingRef = useRef(false);
   const offerResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

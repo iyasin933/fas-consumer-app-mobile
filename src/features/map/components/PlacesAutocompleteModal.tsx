@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type TextInputInstance,
   TouchableOpacity,
   useWindowDimensions,
   View,
@@ -51,7 +52,7 @@ export function PlacesAutocompleteModal({
 
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
-  const inputRef = useRef<TextInput | null>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const biasLat = bias?.lat;
   const biasLng = bias?.lng;
@@ -70,7 +71,7 @@ export function PlacesAutocompleteModal({
     () =>
       StyleSheet.create({
         overlayHost: {
-          ...StyleSheet.absoluteFillObject,
+          ...StyleSheet.absoluteFill,
           zIndex: 2147483000,
           ...Platform.select({
             android: { elevation: 64 },
@@ -248,7 +249,7 @@ export function PlacesAutocompleteModal({
               <Text style={[styles.emptyText, { color: c.textSecondary }]}>
                 No results
               </Text>
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => (
             <TouchableOpacity
