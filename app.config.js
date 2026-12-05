@@ -41,6 +41,9 @@ module.exports = () => {
       ios: {
         supportsTablet: true,
         bundleIdentifier: 'co.uk.dropyou.app',
+        // Keep SDK 58 updates separate from older binaries using the same public version.
+        // Bump this value whenever native iOS dependencies or configuration change.
+        runtimeVersion: '1.1.7-sdk58',
         usesAppleSignIn: true,
         infoPlist: {
           NSLocationWhenInUseUsageDescription:
@@ -69,6 +72,8 @@ module.exports = () => {
         favicon: './assets/favicon.png',
       },
       plugins: [
+        // Stripe uses Swift Package Manager and requires dynamic frameworks on iOS.
+        ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
         [
           'react-native-maps',
           {
